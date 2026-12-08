@@ -34,6 +34,13 @@ class CJB2B_Presupuestos_Web {
 
 	const META_CONDICION = 'cjb2b_condicion_iva';
 
+	/**
+	 * Último número emitido ("WEB-00007"), para consulta rápida (admin, WP-CLI).
+	 * Es un reflejo: el número lo asigna el AUTO_INCREMENT de la tabla, que es
+	 * atómico (dos clientes a la vez nunca reciben el mismo número).
+	 */
+	const OPCION_ULTIMO = 'cj_ultimo_presupuesto_web';
+
 	public static function instance(): self {
 		if ( null === self::$instance ) {
 			self::$instance = new self();
@@ -204,6 +211,7 @@ class CJB2B_Presupuestos_Web {
 		$numero = sprintf( 'WEB-%05d', $id );
 
 		$wpdb->update( self::tabla(), array( 'numero' => $numero ), array( 'id' => $id ), array( '%s' ), array( '%d' ) );
+		update_option( self::OPCION_ULTIMO, $numero, false );
 
 		return self::obtener( $numero );
 	}
@@ -395,7 +403,7 @@ class CJB2B_Presupuestos_Web {
 
 		$lineas[] = '';
 		$lineas[] = '*Total estimado:* ' . ( $p['con_precios'] && $p['total'] > 0 ? CJB2B_Frontend::precio_texto( (float) $p['total'] ) : 'a cotizar' );
-		$lineas[] = '(Adjunto el PDF del presupuesto para su control y confirmación de stock)';
+		$lineas[] = '(Adjunto el PDF del presupuesto para control de stock y facturación)';
 
 		return implode( "\n", $lineas );
 	}
@@ -635,7 +643,7 @@ class CJB2B_Presupuestos_Web {
 		foreach ( $filas as $fila ) {
 			$p = self::normalizar( $fila );
 			echo '<tr>';
-			echo '<td data-title="' . esc_attr__( 'Número', 'cj-aluminios-b2b' ) . '"><strong>' . esc_html( $p['numero'] ) . '</strong></td>';
+			echo '<td data-title="' . esc_attr__( 'Número', 'cj-aluminios-b2b' ) . '"><strong class="cj-code">' . esc_html( $p['numero'] ) . '</strong></td>';
 			echo '<td data-title="' . esc_attr__( 'Fecha', 'cj-aluminios-b2b' ) . '">' . esc_html( mysql2date( 'd/m/Y H:i', $p['creado'] ) ) . '</td>';
 			echo '<td data-title="' . esc_attr__( 'Estado', 'cj-aluminios-b2b' ) . '">' . esc_html( self::estados()[ $p['estado'] ] ?? $p['estado'] ) . '</td>';
 			echo '<td data-title="' . esc_attr__( 'Total', 'cj-aluminios-b2b' ) . '">' . ( $p['con_precios'] && $p['total'] > 0 ? esc_html( CJB2B_Frontend::precio_texto( $p['total'] ) ) : esc_html__( 'A cotizar', 'cj-aluminios-b2b' ) ) . '</td>';
@@ -739,6 +747,10 @@ class CJB2B_Presupuestos_Web {
 		<div class="wrap">
 			<h1><?php esc_html_e( 'Presupuestos Web', 'cj-aluminios-b2b' ); ?></h1>
 			<p><?php esc_html_e( 'Presupuestos generados desde el carrito y el simulador. La numeración WEB-XXXXX es propia de la tienda: no reemplaza a la de OLF.', 'cj-aluminios-b2b' ); ?></p>
+			<p>
+				<?php esc_html_e( 'Último número emitido:', 'cj-aluminios-b2b' ); ?>
+				<code><?php echo esc_html( (string) get_option( self::OPCION_ULTIMO, '—' ) ); ?></code>
+			</p>
 
 			<?php if ( '' !== $aviso ) : ?>
 				<div class="notice notice-success is-dismissible"><p><?php echo esc_html( sprintf( __( 'Estado de %s actualizado.', 'cj-aluminios-b2b' ), $aviso ) ); ?></p></div>

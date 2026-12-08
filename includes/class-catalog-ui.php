@@ -1,11 +1,12 @@
 <?php
 /**
  * Catálogo técnico B2B: shortcode [cj_catalogo_b2b] con navegación por línea,
- * buscador AJAX (SKU / código de matriz / título) y tabla con precio por rol.
+ * buscador AJAX (SKU / código de matriz / título) y tabla técnica.
  *
- * Los precios salen de lo que la Fase 1 ya persiste: el precio público de
- * cada variación (_price) más el descuento del rol actual. No se recalcula
- * el precio por kilo acá.
+ * v1.5: el catálogo NO muestra precios (código, línea, peso, acabado,
+ * cantidad y "Agregar al presupuesto"). Precios, descuentos y total se ven
+ * solo en el carrito/presupuesto. El precio de cada variación se lee solo
+ * para saber si un acabado ya se puede pedir.
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -50,7 +51,7 @@ class CJB2B_Catalog_UI {
 	public static function lineas(): array {
 		return array(
 			'linea-herrero'      => __( 'Línea Herrero', 'cj-aluminios-b2b' ),
-			'linea-modena'       => __( 'Línea Modena', 'cj-aluminios-b2b' ),
+			'linea-modena'       => __( 'Línea Módena', 'cj-aluminios-b2b' ),
 			'a30-new'            => __( 'A30 New', 'cj-aluminios-b2b' ),
 			'estructurales'      => __( 'Estructurales', 'cj-aluminios-b2b' ),
 			'mampara-de-bano'    => __( 'Mamparas', 'cj-aluminios-b2b' ),
@@ -149,7 +150,7 @@ class CJB2B_Catalog_UI {
 				'textos'        => array(
 					'buscando'  => __( 'Buscando…', 'cj-aluminios-b2b' ),
 					'agregando' => __( 'Agregando…', 'cj-aluminios-b2b' ),
-					'agregar'   => __( 'Agregar', 'cj-aluminios-b2b' ),
+					'agregar'   => __( 'Agregar al presupuesto', 'cj-aluminios-b2b' ),
 					'error'     => __( 'No se pudo completar la operación. Probá de nuevo.', 'cj-aluminios-b2b' ),
 				),
 			)
@@ -186,14 +187,12 @@ class CJB2B_Catalog_UI {
 		<div class="cj-b2b cj-catalogo-wrap alignwide"><div class="cj-catalogo cj-catalogo--grilla" data-cj-catalogo data-linea="<?php echo esc_attr( $linea ); ?>" data-familia="<?php echo esc_attr( $familia ); ?>" data-paginas="<?php echo esc_attr( (string) $resultado['paginas'] ); ?>">
 			<div class="cj-catalogo__barra">
 				<span class="cj-rol">
-					<?php esc_html_e( 'Lista aplicada:', 'cj-aluminios-b2b' ); ?>
+					<?php esc_html_e( 'Lista:', 'cj-aluminios-b2b' ); ?>
 					<strong><?php echo esc_html( $rol['nombre'] ); ?></strong>
-					<?php if ( $rol['descuento'] > 0 ) : ?>
-						<span>−<?php echo esc_html( CJB2B_Frontend::numero( $rol['descuento'], 2 ) ); ?>%</span>
-					<?php endif; ?>
 				</span>
+				<p class="cj-nota-presupuesto"><?php esc_html_e( 'Elegí código, acabado y cantidad. Precios, descuentos de tu lista y total se calculan en el presupuesto.', 'cj-aluminios-b2b' ); ?></p>
 				<?php if ( ! is_user_logged_in() ) : ?>
-					<?php echo wp_kses_post( CJB2B_Frontend::mensaje_visitante_html() ); ?>
+					<a class="cj-precio-login" href="<?php echo esc_url( wc_get_page_permalink( 'myaccount' ) ); ?>"><?php esc_html_e( 'Ingresá para cotizar con tu lista de gremio', 'cj-aluminios-b2b' ); ?></a>
 				<?php endif; ?>
 			</div>
 
@@ -225,10 +224,9 @@ class CJB2B_Catalog_UI {
 					<tr>
 						<th scope="col"><?php esc_html_e( 'Código', 'cj-aluminios-b2b' ); ?></th>
 						<th scope="col"><?php esc_html_e( 'Producto', 'cj-aluminios-b2b' ); ?></th>
-						<th scope="col"><?php esc_html_e( 'Peso', 'cj-aluminios-b2b' ); ?></th>
+						<th scope="col"><?php esc_html_e( 'Peso / barra', 'cj-aluminios-b2b' ); ?></th>
 						<th scope="col"><?php esc_html_e( 'Acabado', 'cj-aluminios-b2b' ); ?></th>
-						<th scope="col" class="cj-th-precio"><?php esc_html_e( 'Tu precio', 'cj-aluminios-b2b' ); ?></th>
-						<th scope="col"><?php esc_html_e( 'Pedido', 'cj-aluminios-b2b' ); ?></th>
+						<th scope="col"><?php esc_html_e( 'Cantidad', 'cj-aluminios-b2b' ); ?></th>
 					</tr>
 				</thead>
 				<tbody data-cj-filas><?php echo $this->render_filas( $resultado['ids'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escapado en render_filas(). ?></tbody>
@@ -239,8 +237,8 @@ class CJB2B_Catalog_UI {
 			</div>
 
 			<div class="cj-pedido-bar" data-cj-pedido <?php echo $cantidad > 0 ? '' : 'hidden'; ?>>
-				<span><?php esc_html_e( 'Tu pedido:', 'cj-aluminios-b2b' ); ?> <strong data-cj-cantidad><?php echo esc_html( (string) $cantidad ); ?></strong> <?php esc_html_e( 'ítems', 'cj-aluminios-b2b' ); ?></span>
-				<a class="cj-btn" href="<?php echo esc_url( wc_get_cart_url() ); ?>"><?php esc_html_e( 'Ver pedido', 'cj-aluminios-b2b' ); ?></a>
+				<span><?php esc_html_e( 'Tu presupuesto:', 'cj-aluminios-b2b' ); ?> <strong data-cj-cantidad><?php echo esc_html( (string) $cantidad ); ?></strong> <?php esc_html_e( 'ítems', 'cj-aluminios-b2b' ); ?></span>
+				<a class="cj-btn" href="<?php echo esc_url( wc_get_cart_url() ); ?>"><?php esc_html_e( 'Ver presupuesto', 'cj-aluminios-b2b' ); ?></a>
 			</div>
 		</div></div>
 		<?php
@@ -494,14 +492,12 @@ class CJB2B_Catalog_UI {
 
 	private function render_filas( array $ids ): string {
 		if ( empty( $ids ) ) {
-			return '<tr class="cj-fila-vacia"><td colspan="6">'
+			return '<tr class="cj-fila-vacia"><td colspan="5">'
 				. esc_html__( 'No hay productos para mostrar con ese filtro.', 'cj-aluminios-b2b' )
 				. '</td></tr>';
 		}
 
 		$variaciones = $this->variaciones_de( $ids );
-		$descuento   = CJB2B_Frontend::rol_actual()['descuento'];
-		$ver_precios = CJB2B_Frontend::precios_visibles();
 		$lineas      = self::lineas();
 		$html        = '';
 
@@ -556,15 +552,25 @@ class CJB2B_Catalog_UI {
 				. ( '' !== $etiqueta_linea ? '<br><span class="cj-tag">' . esc_html( $etiqueta_linea ) . '</span>' : '' )
 				. '</div></div></td>';
 
-			// Peso.
-			$html .= '<td class="cj-col-peso" data-label="' . esc_attr__( 'Peso', 'cj-aluminios-b2b' ) . '">'
-				. ( $es_perfil && $peso > 0 ? esc_html( CJB2B_Frontend::numero( $peso ) ) . ' kg/m' : '—' )
+			// Peso por metro y largo de barra (los perfiles se venden por barra de 6 m).
+			$html .= '<td class="cj-col-peso" data-label="' . esc_attr__( 'Peso / barra', 'cj-aluminios-b2b' ) . '">'
+				. ( $es_perfil && $peso > 0
+					? '<span class="cj-medidas"><span><strong>' . esc_html( number_format( $peso, 3, '.', '' ) ) . '</strong> kg/m</span><span><strong>6.00</strong> m</span></span>'
+					: ( $es_perfil ? '<span class="cj-medidas"><span><strong>6.00</strong> m</span></span>' : '—' ) )
 				. '</td>';
 
+			// Sin precios en el catálogo: se calculan recién en el presupuesto (carrito).
+			$consulta = sprintf(
+				/* translators: 1: código, 2: nombre del producto */
+				__( 'Hola CJ MET, quiero consultar por %1$s — %2$s.', 'cj-aluminios-b2b' ),
+				'' !== $codigo ? $codigo : $sku,
+				$producto->get_name()
+			);
+
 			if ( $es_perfil ) {
-				$html .= $this->render_celdas_perfil( $variaciones[ $id ] ?? array(), $descuento, $ver_precios );
+				$html .= $this->render_celdas_perfil( $variaciones[ $id ] ?? array(), $consulta );
 			} else {
-				$html .= $this->render_celdas_simple( $producto, $ver_precios );
+				$html .= $this->render_celdas_simple( $producto, $consulta );
 			}
 
 			$html .= '</tr>';
@@ -576,7 +582,7 @@ class CJB2B_Catalog_UI {
 	/**
 	 * Celdas Acabado / Precio / Pedido de un perfil (producto variable).
 	 */
-	private function render_celdas_perfil( array $variaciones, float $descuento, bool $ver_precios ): string {
+	private function render_celdas_perfil( array $variaciones, string $consulta ): string {
 		$opciones     = '';
 		$seleccionada = null;
 
@@ -586,24 +592,19 @@ class CJB2B_Catalog_UI {
 				continue;
 			}
 
-			$base     = $variaciones[ $slug ]['base'];
-			$final    = round( $base * ( 1 - ( $descuento / 100 ) ), 2 );
-			$cotizado = $base > 0;
+			// Solo se usa para saber si el acabado se puede pedir; no se imprime.
+			$cotizado = $variaciones[ $slug ]['base'] > 0;
 			$nombre   = CJB2B_Frontend::nombre_acabado( $slug );
 
 			if ( $cotizado && null === $seleccionada ) {
-				$seleccionada = array(
-					'slug'  => $slug,
-					'final' => $final,
-				);
+				$seleccionada = array( 'slug' => $slug );
 			}
 
 			$opciones .= '<option value="' . esc_attr( (string) $variaciones[ $slug ]['id'] ) . '"'
 				. ' data-acabado="' . esc_attr( $slug ) . '"'
-				. ( $cotizado && $ver_precios ? ' data-precio="' . esc_attr( CJB2B_Frontend::precio_texto( $final ) ) . '"' : '' )
 				. ( $cotizado ? '' : ' disabled' )
 				. ( $cotizado && $seleccionada && $seleccionada['slug'] === $slug ? ' selected' : '' )
-				. '>' . esc_html( $cotizado ? $nombre : $nombre . ' ' . __( '(consultar)', 'cj-aluminios-b2b' ) ) . '</option>';
+				. '>' . esc_html( $cotizado ? $nombre . CJB2B_Tratamientos_Catalog::sufijo_acabado( $slug ) : $nombre . ' ' . __( '(consultar)', 'cj-aluminios-b2b' ) ) . '</option>';
 		}
 
 		$disponible = null !== $seleccionada;
@@ -618,19 +619,7 @@ class CJB2B_Catalog_UI {
 
 		$html .= '</td>';
 
-		$html .= '<td class="cj-col-precio" data-label="' . esc_attr__( 'Tu precio', 'cj-aluminios-b2b' ) . '">';
-
-		if ( ! $disponible ) {
-			$html .= '<span class="cj-precio">' . esc_html__( 'Consultar', 'cj-aluminios-b2b' ) . '</span>';
-		} elseif ( ! $ver_precios ) {
-			$html .= CJB2B_Frontend::mensaje_visitante_html();
-		} else {
-			$html .= '<span class="cj-precio" data-cj-precio>' . esc_html( CJB2B_Frontend::precio_texto( $seleccionada['final'] ) ) . '</span>'
-				. '<span class="cj-precio-nota">' . esc_html__( 'por barra de 6 m', 'cj-aluminios-b2b' ) . '</span>';
-		}
-
-		$html .= '</td>';
-		$html .= $this->render_celda_accion( $disponible, __( 'Cantidad de barras', 'cj-aluminios-b2b' ) );
+		$html .= $this->render_celda_accion( $disponible, __( 'Cantidad de barras', 'cj-aluminios-b2b' ), $consulta );
 
 		return $html;
 	}
@@ -638,7 +627,7 @@ class CJB2B_Catalog_UI {
 	/**
 	 * Celdas de un accesorio/herraje (precio fijo de WooCommerce).
 	 */
-	private function render_celdas_simple( WC_Product $producto, bool $ver_precios ): string {
+	private function render_celdas_simple( WC_Product $producto, string $consulta ): string {
 		$precio     = $producto->get_price();
 		$disponible = $producto->is_type( 'simple' ) && '' !== $precio && (float) $precio > 0 && $producto->is_purchasable() && $producto->is_in_stock();
 
@@ -646,29 +635,25 @@ class CJB2B_Catalog_UI {
 			. esc_html( CJB2B_Frontend::presentacion( $producto->get_id() ) )
 			. '</td>';
 
-		$html .= '<td class="cj-col-precio" data-label="' . esc_attr__( 'Tu precio', 'cj-aluminios-b2b' ) . '">';
-
-		if ( ! $disponible ) {
-			$html .= '<span class="cj-precio">' . esc_html__( 'Consultar', 'cj-aluminios-b2b' ) . '</span>';
-		} elseif ( ! $ver_precios ) {
-			$html .= CJB2B_Frontend::mensaje_visitante_html();
-		} else {
-			$html .= '<span class="cj-precio">' . esc_html( CJB2B_Frontend::precio_texto( (float) $precio ) ) . '</span>'
-				. '<span class="cj-precio-nota">' . esc_html__( 'precio unitario', 'cj-aluminios-b2b' ) . '</span>';
-		}
-
-		$html .= '</td>';
-		$html .= $this->render_celda_accion( $disponible, __( 'Cantidad de unidades', 'cj-aluminios-b2b' ) );
+		$html .= $this->render_celda_accion( $disponible, __( 'Cantidad de unidades', 'cj-aluminios-b2b' ), $consulta );
 
 		return $html;
 	}
 
-	private function render_celda_accion( bool $disponible, string $etiqueta_cantidad ): string {
-		$inactivo = $disponible ? '' : ' disabled';
+	/**
+	 * Cantidad + "Agregar al presupuesto". Si el producto todavía no tiene
+	 * precio cargado no se puede presupuestar: se ofrece consultar por WhatsApp.
+	 */
+	private function render_celda_accion( bool $disponible, string $etiqueta_cantidad, string $consulta ): string {
+		if ( ! $disponible ) {
+			return '<td class="cj-col-accion">'
+				. '<a class="cj-btn cj-btn--ghost" href="' . esc_url( CJB2B_Frontend::whatsapp_url( $consulta ) ) . '" target="_blank" rel="noopener">' . esc_html__( 'Consultar disponibilidad', 'cj-aluminios-b2b' ) . '</a>'
+				. '</td>';
+		}
 
 		return '<td class="cj-col-accion">'
-			. '<input type="number" min="1" max="9999" step="1" value="1" inputmode="numeric" data-cj-qty aria-label="' . esc_attr( $etiqueta_cantidad ) . '"' . $inactivo . ' />'
-			. '<button type="button" class="cj-btn" data-cj-agregar' . $inactivo . '>' . esc_html__( 'Agregar', 'cj-aluminios-b2b' ) . '</button>'
+			. '<input type="number" min="1" max="9999" step="1" value="1" inputmode="numeric" data-cj-qty aria-label="' . esc_attr( $etiqueta_cantidad ) . '" />'
+			. '<button type="button" class="cj-btn" data-cj-agregar>' . esc_html__( 'Agregar al presupuesto', 'cj-aluminios-b2b' ) . '</button>'
 			. '</td>';
 	}
 
@@ -758,7 +743,7 @@ class CJB2B_Catalog_UI {
 			array(
 				'mensaje'  => sprintf(
 					/* translators: 1: cantidad, 2: nombre del producto */
-					__( 'Agregado al pedido: %1$d × %2$s', 'cj-aluminios-b2b' ),
+					__( 'Agregado al presupuesto: %1$d × %2$s', 'cj-aluminios-b2b' ),
 					$cantidad,
 					$producto->get_name()
 				),

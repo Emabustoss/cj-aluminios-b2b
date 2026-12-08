@@ -1149,7 +1149,11 @@
 			estado.fondo = escalar( img, iw, ih, W, H );
 			estado.deformado = false;
 
-			if ( zona ) {
+			if ( zona && zona.length > 3 ) {
+				// Zona con alto: la abertura arranca ocupando ese vano exacto.
+				var x0 = zona[ 0 ] * W, y0 = zona[ 1 ] * H, x1 = x0 + zona[ 2 ] * W, y1 = y0 + zona[ 3 ] * H;
+				estado.quad = [ [ x0, y0 ], [ x1, y0 ], [ x1, y1 ], [ x0, y1 ] ];
+			} else if ( zona ) {
 				estado.quad = rectangulo( 0, 0, zona[ 2 ] * W );
 				var ancho = estado.quad[ 1 ][ 0 ] - estado.quad[ 0 ][ 0 ];
 				var alto = estado.quad[ 3 ][ 1 ] - estado.quad[ 0 ][ 1 ];
@@ -1619,6 +1623,13 @@
 			} );
 
 			q( '[data-cj-sim-tratamiento-nombre]' ).textContent = boton.getAttribute( 'data-nombre' );
+
+			var disp = q( '[data-cj-sim-disp]' );
+			if ( disp ) {
+				disp.textContent = boton.getAttribute( 'data-disponibilidad-texto' );
+				disp.className = 'cj-disp cj-disp--' + boton.getAttribute( 'data-disponibilidad' );
+			}
+
 			redibujar();
 		} );
 	} );
@@ -1736,7 +1747,9 @@
 			form.hidden = false;
 			exito.hidden = true;
 			actualizarResumen();
-			form.querySelector( 'input[name="cj_nombre"]' ).focus();
+			// En el celular el formulario queda abajo del panel: se lleva a la vista.
+			panelCotizar.scrollIntoView( { block: 'start', behavior: 'smooth' } );
+			form.querySelector( 'input[name="cj_nombre"]' ).focus( { preventScroll: true } );
 		}
 	} );
 

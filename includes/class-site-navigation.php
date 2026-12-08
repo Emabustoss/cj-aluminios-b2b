@@ -35,6 +35,42 @@ class CJB2B_Site_Navigation {
 		add_shortcode( self::SHORTCODE_FOOTER, array( $this, 'render_footer' ) );
 		add_action( 'wp_footer', array( $this, 'footer_tema_clasico' ), 5 );
 		add_filter( 'woocommerce_add_to_cart_fragments', array( $this, 'fragmento_contador' ) );
+		add_filter( 'render_block_core/site-title', array( $this, 'logo_en_encabezado' ) );
+	}
+
+	/* -------------------------------------------------------------- Logo */
+
+	/**
+	 * URL del logo si el archivo existe en assets/img/logo/ ('' si no).
+	 * Variantes: 'color' (cj-logo.*, sobre fondo claro) y 'blanco'
+	 * (cj-logo-blanco.*, sobre el pie petróleo). Acepta svg, png o webp.
+	 */
+	public static function logo_url( string $variante = 'color' ): string {
+		$base = 'blanco' === $variante ? 'cj-logo-blanco' : 'cj-logo';
+
+		foreach ( array( 'svg', 'png', 'webp' ) as $ext ) {
+			$relativa = 'assets/img/logo/' . $base . '.' . $ext;
+
+			if ( file_exists( CJB2B_PATH . $relativa ) ) {
+				return CJB2B_URL . $relativa . '?v=' . CJB2B_Frontend::version_archivo( CJB2B_PATH . $relativa );
+			}
+		}
+
+		return '';
+	}
+
+	/** Reemplaza el título del sitio del encabezado por el logo, si está cargado. */
+	public function logo_en_encabezado( $html ) {
+		$logo = self::logo_url();
+
+		if ( '' === $logo ) {
+			return $html;
+		}
+
+		return '<p class="wp-block-site-title cj-logo">'
+			. '<a href="' . esc_url( home_url( '/' ) ) . '" rel="home">'
+			. '<img src="' . esc_url( $logo ) . '" alt="' . esc_attr( get_bloginfo( 'name' ) ) . '" height="44" decoding="async" />'
+			. '</a></p>';
 	}
 
 	/* ------------------------------------------------------------ Enlaces */
@@ -51,7 +87,7 @@ class CJB2B_Site_Navigation {
 			'catalogo'     => (int) CJB2B_Frontend::ajuste( 'catalogo_page_id' ),
 			'tratamientos' => (int) ( $paginas['tratamientos'] ?? 0 ),
 			'simulador'    => (int) ( $paginas['simulador'] ?? 0 ),
-			'alta'         => (int) ( $paginas['alta'] ?? 0 ),
+			// El registro no va en el menú: vive en "Mi cuenta" (ver url_registro()).
 		);
 		$enlaces = array();
 
@@ -60,7 +96,8 @@ class CJB2B_Site_Navigation {
 				$enlaces[] = array(
 					'clave' => $clave,
 					'id'    => $page_id,
-					'label' => get_the_title( $page_id ),
+					// La página del catálogo se titula "Productos"; en el menú va como "Catálogo B2B".
+					'label' => 'catalogo' === $clave ? __( 'Catálogo B2B', 'cj-aluminios-b2b' ) : get_the_title( $page_id ),
 					'url'   => (string) get_permalink( $page_id ),
 				);
 			}
@@ -71,6 +108,11 @@ class CJB2B_Site_Navigation {
 
 	private static function url_cuenta(): string {
 		return function_exists( 'wc_get_page_permalink' ) ? (string) wc_get_page_permalink( 'myaccount' ) : wp_login_url();
+	}
+
+	/** "Registrarse": sección dentro de Mi cuenta, debajo del formulario de ingreso. */
+	public static function url_registro(): string {
+		return self::url_cuenta() . '#registrarse';
 	}
 
 	private static function url_pedido(): string {
@@ -116,24 +158,19 @@ class CJB2B_Site_Navigation {
 				<div class="cj-barra__cuenta">
 					<?php if ( $logueado ) : ?>
 						<?php $rol = CJB2B_Frontend::rol_actual(); ?>
-						<span class="cj-barra__rol" data-rol="<?php echo esc_attr( $rol['slug'] ); ?>" title="<?php echo esc_attr( CJB2B_Frontend::rol_texto() ); ?>">
+						<?php // v1.5: el % de descuento se ve solo en el carrito/presupuesto. ?>
+						<span class="cj-barra__rol" data-rol="<?php echo esc_attr( $rol['slug'] ); ?>">
 							<span class="cj-barra__rol-etiqueta"><?php esc_html_e( 'Tu lista:', 'cj-aluminios-b2b' ); ?></span>
 							<strong><?php echo esc_html( $rol['nombre'] ); ?></strong>
-							<?php if ( $rol['descuento'] > 0 ) : ?>
-								<span class="cj-barra__descuento">−<?php echo esc_html( CJB2B_Frontend::numero( $rol['descuento'], 2 ) ); ?>%</span>
-							<?php endif; ?>
 						</span>
 						<a href="<?php echo esc_url( self::url_cuenta() ); ?>"><?php esc_html_e( 'Mi cuenta', 'cj-aluminios-b2b' ); ?></a>
 					<?php else : ?>
 						<a href="<?php echo esc_url( self::url_cuenta() ); ?>"><?php esc_html_e( 'Ingresar', 'cj-aluminios-b2b' ); ?></a>
-						<?php $alta = CJB2B_Institutional_Pages::url( 'alta' ); ?>
-						<?php if ( '' !== $alta ) : ?>
-							<a href="<?php echo esc_url( $alta ); ?>"><?php esc_html_e( 'Registro gremio', 'cj-aluminios-b2b' ); ?></a>
-						<?php endif; ?>
+						<a href="<?php echo esc_url( self::url_registro() ); ?>"><?php esc_html_e( 'Registrarse', 'cj-aluminios-b2b' ); ?></a>
 					<?php endif; ?>
 
 					<a class="cj-barra__pedido" href="<?php echo esc_url( self::url_pedido() ); ?>">
-						<?php esc_html_e( 'Pedido', 'cj-aluminios-b2b' ); ?>
+						<?php esc_html_e( 'Presupuesto', 'cj-aluminios-b2b' ); ?>
 						<?php echo self::contador_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escapado en contador_html(). ?>
 					</a>
 				</div>
@@ -161,7 +198,12 @@ class CJB2B_Site_Navigation {
 		<footer class="cj-b2b cj-pie">
 			<div class="cj-pie__interior">
 				<div class="cj-pie__col cj-pie__marca">
-					<p class="cj-pie__titulo"><?php echo esc_html( get_bloginfo( 'name' ) ); ?></p>
+					<?php $logo_pie = self::logo_url( 'blanco' ); ?>
+					<?php if ( '' !== $logo_pie ) : ?>
+						<p class="cj-pie__logo"><img src="<?php echo esc_url( $logo_pie ); ?>" alt="<?php echo esc_attr( get_bloginfo( 'name' ) ); ?>" height="48" loading="lazy" /></p>
+					<?php else : ?>
+						<p class="cj-pie__titulo"><?php echo esc_html( get_bloginfo( 'name' ) ); ?></p>
+					<?php endif; ?>
 					<p><?php esc_html_e( 'Distribuidora de perfiles de aluminio y accesorios para el gremio. Rosario, Santa Fe.', 'cj-aluminios-b2b' ); ?></p>
 					<?php if ( '' !== $whatsapp ) : ?>
 						<a class="cj-btn cj-btn--whatsapp" href="<?php echo esc_url( $whatsapp ); ?>" target="_blank" rel="noopener">
@@ -192,12 +234,15 @@ class CJB2B_Site_Navigation {
 				</nav>
 
 				<nav class="cj-pie__col" aria-label="<?php esc_attr_e( 'Cuenta', 'cj-aluminios-b2b' ); ?>">
-					<p class="cj-pie__titulo"><?php esc_html_e( 'Cuenta gremio', 'cj-aluminios-b2b' ); ?></p>
+					<p class="cj-pie__titulo"><?php esc_html_e( 'Cuenta', 'cj-aluminios-b2b' ); ?></p>
 					<ul>
 						<li><a href="<?php echo esc_url( self::url_cuenta() ); ?>"><?php echo $logueado ? esc_html__( 'Mi cuenta', 'cj-aluminios-b2b' ) : esc_html__( 'Ingresar', 'cj-aluminios-b2b' ); ?></a></li>
-						<li><a href="<?php echo esc_url( self::url_pedido() ); ?>"><?php esc_html_e( 'Mi pedido', 'cj-aluminios-b2b' ); ?></a></li>
+						<?php if ( ! $logueado ) : ?>
+							<li><a href="<?php echo esc_url( self::url_registro() ); ?>"><?php esc_html_e( 'Registrarse', 'cj-aluminios-b2b' ); ?></a></li>
+						<?php endif; ?>
+						<li><a href="<?php echo esc_url( self::url_pedido() ); ?>"><?php esc_html_e( 'Mi presupuesto', 'cj-aluminios-b2b' ); ?></a></li>
 						<?php if ( $logueado ) : ?>
-							<li class="cj-pie__rol"><?php echo esc_html( CJB2B_Frontend::rol_texto() ); ?></li>
+							<li class="cj-pie__rol"><?php echo esc_html( sprintf( /* translators: %s: nombre de la lista */ __( 'Tu lista: %s', 'cj-aluminios-b2b' ), CJB2B_Frontend::rol_actual()['nombre'] ) ); ?></li>
 						<?php endif; ?>
 					</ul>
 				</nav>

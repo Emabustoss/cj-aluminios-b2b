@@ -1,0 +1,28 @@
+	/**
+	 * Ambientes de muestra (ilustraciones SVG del plugin). 'zona' es dónde
+	 * arranca la abertura: [x, y, ancho] como fracción del lienzo.
+	 */
+	public static function ambientes(): array {
+		$url = static function ( string $archivo ): string {
+			$ruta = 'assets/img/ambientes/' . $archivo;
+			return add_query_arg( 'ver', CJB2B_Frontend::version_archivo( CJB2B_PATH . $ruta ), CJB2B_URL . $ruta );
+		};
+
+		return array(
+			'living'  => array(
+				'nombre' => __( 'Living moderno', 'cj-aluminios-b2b' ),
+				'url'    => $url( 'living-moderno.svg' ),
+				'zona'   => array( 0.33, 0.14, 0.34 ),
+			),
+			'galeria' => array(
+				'nombre' => __( 'Galería / quincho', 'cj-aluminios-b2b' ),
+				'url'    => $url( 'galeria-quincho.svg' ),
+				'zona'   => array( 0.36, 0.26, 0.30 ),
+			),
+			'frente'  => array(
+				'nombre' => __( 'Frente de obra', 'cj-aluminios-b2b' ),
+				'url'    => $url( 'frente-obra.svg' ),
+				'zona'   => array( 0.30, 0.30, 0.32 ),
+			),
+		);
+	}

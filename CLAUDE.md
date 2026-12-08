@@ -40,19 +40,32 @@ cj-aluminios-b2b/
     └── class-cart-acabado.php        (cambiar el color de un perfil desde el carrito)
 assets/
 ├── css/cj-b2b-theme.css              (paleta en variables :root, mobile-first)
-├── js/cj-b2b-catalog.js, cj-b2b-whatsapp.js, cj-simulador-2d.js, cj-b2b-alta.js
-└── img/ambientes/*.svg               (3 ambientes de muestra del simulador, ilustraciones)
+├── js/cj-b2b-catalog.js, cj-b2b-whatsapp.js, cj-simulador-2d.js, cj-b2b-alta.js, cj-b2b-muestrario.js
+└── img/ambientes/*.jpg               (3 ambientes del simulador: fotos de pared de frente, Unsplash; los dibujos SVG viejos en respaldo-dibujos/)
 scripts/
 ├── import_catalog_images.py          (Fase 4: recorta planos/fotos de los PDF y los vincula por WP-CLI)
 ├── wp_catalog_images.php             (auxiliar del script; solo corre con `wp eval-file`)
 ├── wp_import_accesorios.php          (carga/actualiza accesorios desde un CSV, por WP-CLI)
 ├── accesorios_imagenes.csv           (cruce SKU de accesorio ↔ foto del PDF)
-└── generar_csv_cjmet.py              (v1.4: Maestro + Lista de precios de OLF -> woocommerce_import_cjmet.csv)
+├── generar_csv_cjmet.py              (v1.4: Maestro + Lista de precios de OLF -> woocommerce_import_cjmet.csv)
+└── preparar_logo.py                  (v1.5: logo sin fondo + versión blanca en assets/img/logo/)
 Catalogos_pdf/                        (PDF del fabricante; no versionado, ver .gitignore)
 ```
 
+### Identidad y precios ocultos (v1.5.0)
+- **Paleta:** variables en el `:root` de `cj-b2b-theme.css`: petróleo `#1E5468` / `#163F4F`, acero `#458796`, aluminio `#F4F7F8` / `#E2E8F0`, carbón `#0F172A`. Acento noble `--cj-noble` (hoy champagne `#B8924A`; para bordó, `--cj-noble: var(--cj-bordo)`), solo en filetes de 1px (`--cj-filete`), chip/línea activa, sellos (`.cj-sello`) y bordes de barra/pie/visor. Nada de sombras de tarjeta (`--cj-shadow: none`).
+- **Tipografías:** Plus Jakarta Sans (texto y títulos) y JetBrains Mono (códigos, `6.00 m`, `kg/m`, `WEB-00001`), de Google Fonts (handle `cj-b2b-fuentes`). El CSS también tipografía el tema (body, encabezado, título de página con filete) y el carrito clásico.
+- **Precios:** `woocommerce_get_price_html` devuelve vacío en todo el frontend (grilla, buscador, ficha, variaciones, datos estructurados) y se quitó el orden por precio. Precios unitarios, descuento de lista, subtotal y total se ven solo en el carrito/presupuesto, el comprobante y el WhatsApp. El catálogo y la barra de cuenta tampoco muestran el % de la lista. El precio de la variación solo se lee para saber si un acabado se puede pedir; si no tiene precio, la tarjeta ofrece "Consultar disponibilidad" por WhatsApp.
+- **Ficha:** "Datos técnicos" (código, línea, largo 6.00 m, peso por metro y por barra, acabados disponibles); botón "Agregar al presupuesto".
+- **Muestrario:** cada muestra es un botón que abre un `<dialog>` (visor) grande con nombre, familia, terminación y con qué acabado se cotiza. **No se muestran códigos de color** (HEX) al cliente: el proveedor de pintura puede cambiar; los HEX solo dibujan las muestras. El Blanco se vende solo semimate; flechas / deslizar para pasar de muestra. La muestra es CSS (degradados), nítida a cualquier tamaño.
+- **Simulador en celular (< 768 px):** `.cj-sim__lienzo` pasa a `display: contents`; la vista previa queda fija arriba (si la pantalla mide ≥ 560 px de alto) y la barra "Descargar (.png)" + "Agregar abertura al presupuesto" fija abajo. Al abrir el formulario las dos dejan de estar fijas. Controles de 44 px y entradas de 16 px (sin zoom de iOS).
+- La página del carrito se llama "Tu presupuesto" y "Cart totals" se muestra "Total estimado" (filtro `gettext_woocommerce`).
+- **Disponibilidad de colores** (informativa, nunca bloquea pedidos): `En stock` / `Consultar stock` / `A pedido`, editable en CJ Aluminios B2B → Disponibilidad de colores (opción `cjb2b_disponibilidad`, dos grupos: los 9 acabados y los 27 tratamientos). Valores iniciales según CJ (08/12/2026): en stock Natural, Blanco, Negro y Anodizado Natural; símil madera "consultar stock"; el resto a pedido. Se ve como sello en el muestrario (los en stock primero), en el visor y en el simulador, y como sufijo (" · a pedido") en los selectores de color del catálogo y del carrito. Falta confirmar cuál de los 4 anodizados que se cotizan es el que tienen en stock.
+- **Registro:** ya no está en el menú. "Registrarse" (barra de cuenta, pie y portada) lleva a `Mi cuenta#registrarse`, donde el formulario `[cj_alta_b2b]` se muestra debajo del ingreso (hook `woocommerce_after_customer_login_form`). La página `/registro-gremio-b2b/` sigue existiendo (título "Registrarse") para enlaces viejos.
+- **Logo:** si existe `assets/img/logo/cj-logo.(svg|png|webp)` reemplaza al título del sitio en el encabezado (filtro `render_block_core/site-title`), y `cj-logo-blanco.*` va en el pie. Sin archivo, se ve el nombre del sitio. Para generarlos desde una foto o captura: `python scripts/preparar_logo.py <imagen>` (saca el fondo liso, recorta y arma la versión blanca).
+
 ### Presupuestos web (v1.4.0)
-- **Numeración:** tabla `{prefix}cj_presupuestos`; el número es `WEB-` + el `AUTO_INCREMENT` con 5 dígitos (atómico, no se repite). Es independiente de los pedidos de WooCommerce y de OLF (`0105-...`). Vaciar la tabla (`TRUNCATE`) reinicia en WEB-00001.
+- **Numeración:** tabla `{prefix}cj_presupuestos`; el número es `WEB-` + el `AUTO_INCREMENT` con 5 dígitos (atómico, no se repite). Es independiente de los pedidos de WooCommerce y de OLF (`0105-...`). Vaciar la tabla (`TRUNCATE`) reinicia en WEB-00001. La opción `cj_ultimo_presupuesto_web` guarda el último número emitido (solo informativa; se muestra en el admin).
 - **Qué se guarda:** cliente (nombre/razón social, CUIT/DNI, domicilio, localidad, provincia, teléfono, condición IVA), ítems, subtotal, descuentos, total, lista B2B, origen (`carrito`/`simulador`), estado (`pendiente`, `confirmado`, `cancelado`), fecha, pedido de WooCommerce asociado y una clave secreta para ver el comprobante sin login.
 - **Ítems como en OLF:** perfil = BULTOS barras, CANTIDAD kg (`peso_metro × 6 × barras`), P. UNITARIO precio público por kg, %Dto = descuento de la lista. Accesorio = unidades a precio fijo. El precio público sale del **total que cobra el carrito** (no de `_regular_price`, que puede quedar viejo). IVA "contenido" = total × 21/121.
 - **Comprobante:** `/?cjb2b_presupuesto=WEB-00001&k=<clave>` (dueño logueado o admin no necesitan la clave). Es HTML A4 imprimible; `&imprimir=1` abre el diálogo de impresión y el título `PRESUPUESTO_WEB-00001` es el nombre por defecto al "Guardar como PDF". No hay librería de PDF (Dompdf) instalada.
@@ -110,7 +123,7 @@ Cómo probar: `/catalogo-b2b/` en el sitio local. WooCommerce está en modo "Pr�
 ## Fase 3 (hecha en v1.2.0: simulador, muestrario, portada y alta gremio)
 Páginas: `/` (Inicio), `/simulador-de-aberturas/`, `/tratamientos-y-acabados/`, `/registro-gremio-b2b/`. El "alcance candidato" de más abajo quedó así: el visualizador se resolvió con el simulador 2D dibujado por código (ya no hacen falta las ~21 fotos base); herrajes e imágenes de producto siguen pendientes. El alta de clientes gremio ya tiene formulario.
 
-Pendiente de contenido del cliente: validar los HEX contra el muestrario físico, validar los textos de las fichas técnicas, reemplazar los 3 ambientes ilustrados por fotos reales y confirmar horario de atención.
+Pendiente de contenido del cliente: validar los HEX contra el muestrario físico, validar los textos de las fichas técnicas y confirmar horario de atención.
 
 ## Fase 4 (hecha en v1.3.0: imágenes de catálogo, navegación y preparación para producción)
 1. **Imágenes de perfiles** — hecho. `scripts/import_catalog_images.py` recortó los planos de `Catalogo_CJ_Metales_2023.pdf` a PNG 800x800 sobre blanco: **206 de 207 perfiles con imagen** (164 planos propios + 42 Estructurales con el esquema de su familia). Sin imagen: `A30-6073` (el PDF no trae ese plano; usa el placeholder).
@@ -197,7 +210,7 @@ Sin SSH: mismo flujo con un plugin de migración (Duplicator / All-in-One WP Mig
 - [ ] **Descuento por rol en accesorios:** hoy no se aplica (el motor solo descuenta perfiles). Cambiarlo implica tocar `class-pricing-engine.php`.
 - [ ] **Accesorios:** cargar los precios (hoy los 166 están sin precio → "Consultar") y las 44 imágenes que no trae el PDF.
 - [ ] **Marca:** nombre del sitio (hoy `cj-aluminio`), logo y paleta. La paleta se cambia solo en el bloque `:root` de `assets/css/cj-b2b-theme.css`.
-- [ ] **Contenido de la Fase 3:** HEX reales del muestrario, textos de fichas técnicas, fotos reales de ambientes, horario de atención.
+- [ ] **Contenido de la Fase 3:** HEX reales del muestrario, textos de fichas técnicas, horario de atención.
 - [ ] **Páginas legales:** "Política de privacidad" y "Reembolsos" están en borrador.
 - [ ] **Usuarios gremio:** no hay ninguno creado; se dan de alta por `/registro-gremio-b2b/` y se les asigna lista en CJ Aluminios B2B → Solicitudes de gremio.
 - [ ] **Modo "Próximamente":** activado; se desactiva al publicar.

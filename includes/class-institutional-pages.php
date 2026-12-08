@@ -50,6 +50,17 @@ class CJB2B_Institutional_Pages {
 
 		add_action( 'admin_menu', array( $this, 'registrar_submenu' ), 30 );
 		add_action( 'set_user_role', array( $this, 'marcar_aprobada' ), 10, 2 );
+
+		// El registro vive en Mi cuenta, debajo del formulario de ingreso.
+		add_action( 'woocommerce_after_customer_login_form', array( $this, 'render_registro_en_cuenta' ) );
+	}
+
+	public function render_registro_en_cuenta(): void {
+		echo '<section class="cj-registro-cuenta" id="registrarse" aria-labelledby="cj-registro-titulo">';
+		echo '<h2 id="cj-registro-titulo">' . esc_html__( 'Registrarse', 'cj-aluminios-b2b' ) . '</h2>';
+		echo '<p class="cj-registro-cuenta__intro">' . esc_html__( '¿Todavía no tenés cuenta? Completá tus datos: revisamos la solicitud y te asignamos la lista de precios de gremio que corresponde.', 'cj-aluminios-b2b' ) . '</p>';
+		echo $this->render_alta(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- render_alta() escapa todo.
+		echo '</section>';
 	}
 
 	/* ------------------------------------------------------------ Páginas */
@@ -62,7 +73,7 @@ class CJB2B_Institutional_Pages {
 			'inicio'       => array( __( 'Inicio', 'cj-aluminios-b2b' ), 'inicio', self::SHORTCODE_HOME ),
 			'simulador'    => array( __( 'Simulador de Aberturas', 'cj-aluminios-b2b' ), 'simulador-de-aberturas', CJB2B_Simulador_2D::SHORTCODE ),
 			'tratamientos' => array( __( 'Tratamientos y Acabados', 'cj-aluminios-b2b' ), 'tratamientos-y-acabados', CJB2B_Tratamientos_Catalog::SHORTCODE ),
-			'alta'         => array( __( 'Registro Gremio B2B', 'cj-aluminios-b2b' ), 'registro-gremio-b2b', self::SHORTCODE_ALTA ),
+			'alta'         => array( __( 'Registrarse', 'cj-aluminios-b2b' ), 'registro-gremio-b2b', self::SHORTCODE_ALTA ),
 		);
 	}
 
@@ -311,7 +322,7 @@ class CJB2B_Institutional_Pages {
 		$url_catalogo     = CJB2B_Catalog_UI::url_catalogo();
 		$url_simulador    = self::url( 'simulador' );
 		$url_tratamientos = self::url( 'tratamientos' );
-		$url_alta         = self::url( 'alta' );
+		$url_alta         = CJB2B_Site_Navigation::url_registro();
 		$url_cuenta       = function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 'myaccount' ) : wp_login_url();
 		$descripciones    = self::descripciones_lineas();
 		$direccion        = (string) CJB2B_Frontend::ajuste( 'direccion' );
@@ -321,9 +332,9 @@ class CJB2B_Institutional_Pages {
 		$whatsapp         = CJB2B_Frontend::whatsapp_url( __( 'Hola, quiero hacer una consulta sobre perfiles de aluminio.', 'cj-aluminios-b2b' ) );
 
 		$beneficios = array(
-			__( 'Precio de tu lista', 'cj-aluminios-b2b' )        => __( 'Iniciás sesión y ves cada perfil con el precio de tu lista de gremio ya aplicado.', 'cj-aluminios-b2b' ),
-			__( 'Catálogo técnico', 'cj-aluminios-b2b' )          => __( 'Buscá por código de matriz o SKU. Cada perfil con su peso por metro y precio por barra de 6 m.', 'cj-aluminios-b2b' ),
-			__( 'Precio transparente', 'cj-aluminios-b2b' )       => __( 'Desglose de cada precio: peso, precio por kilo del acabado y descuento de tu lista.', 'cj-aluminios-b2b' ),
+			__( 'Precio de tu lista', 'cj-aluminios-b2b' )        => __( 'Iniciás sesión y tu presupuesto se calcula con la lista de gremio que te corresponde.', 'cj-aluminios-b2b' ),
+			__( 'Catálogo técnico', 'cj-aluminios-b2b' )          => __( 'Buscá por código de matriz o SKU. Cada perfil con su línea, peso por metro y barra de 6 m.', 'cj-aluminios-b2b' ),
+			__( 'Presupuesto numerado', 'cj-aluminios-b2b' )      => __( 'Cada pedido genera un presupuesto WEB con precio unitario, descuento de tu lista y total, listo en PDF.', 'cj-aluminios-b2b' ),
 			__( 'Pedido por WhatsApp', 'cj-aluminios-b2b' )       => __( 'Armás el pedido en el portal y nos llega por WhatsApp. Sin pago online: lo confirmamos nosotros.', 'cj-aluminios-b2b' ),
 			/* translators: %d: cantidad de tratamientos */
 			sprintf( __( '%d tratamientos', 'cj-aluminios-b2b' ), count( $tratamientos ) ) => __( 'Pintados, anodizados y símil madera para toda la perfilería.', 'cj-aluminios-b2b' ),
@@ -337,7 +348,7 @@ class CJB2B_Institutional_Pages {
 			<section class="cj-hero">
 				<p class="cj-hero__sobre"><?php esc_html_e( 'CJ Aluminios · Rosario', 'cj-aluminios-b2b' ); ?></p>
 				<h1 class="cj-hero__titulo"><?php esc_html_e( 'Perfiles de aluminio y accesorios para carpinteros y gremio', 'cj-aluminios-b2b' ); ?></h1>
-				<p class="cj-hero__texto"><?php esc_html_e( 'Catálogo técnico con precio por lista, pedido directo por WhatsApp y simulador de aberturas para mostrarle a tu cliente.', 'cj-aluminios-b2b' ); ?></p>
+				<p class="cj-hero__texto"><?php esc_html_e( 'Catálogo técnico por código de matriz, presupuesto numerado con tu lista de gremio, cierre por WhatsApp y simulador de aberturas para mostrarle a tu cliente.', 'cj-aluminios-b2b' ); ?></p>
 
 				<?php if ( '' !== $url_catalogo ) : ?>
 					<form class="cj-hero__buscador" role="search" method="get" action="<?php echo esc_url( $url_catalogo ); ?>">
@@ -356,7 +367,7 @@ class CJB2B_Institutional_Pages {
 					<?php if ( is_user_logged_in() ) : ?>
 						<a class="cj-btn cj-btn--contorno" href="<?php echo esc_url( $url_cuenta ); ?>"><?php esc_html_e( 'Mi cuenta', 'cj-aluminios-b2b' ); ?></a>
 					<?php elseif ( '' !== $url_alta ) : ?>
-						<a class="cj-btn cj-btn--contorno" href="<?php echo esc_url( $url_alta ); ?>"><?php esc_html_e( 'Solicitar cuenta gremio', 'cj-aluminios-b2b' ); ?></a>
+						<a class="cj-btn cj-btn--contorno" href="<?php echo esc_url( $url_alta ); ?>"><?php esc_html_e( 'Registrarse', 'cj-aluminios-b2b' ); ?></a>
 					<?php endif; ?>
 				</div>
 			</section>
@@ -496,8 +507,8 @@ class CJB2B_Institutional_Pages {
 		?>
 		<div class="cj-b2b cj-alta" data-cj-alta>
 			<form class="cj-wa" data-cj-alta-form novalidate>
-				<p class="cj-wa__titulo"><?php esc_html_e( 'Solicitar cuenta de gremio', 'cj-aluminios-b2b' ); ?></p>
-				<p class="cj-wa__intro"><?php esc_html_e( 'Completá los datos de tu taller. Revisamos la solicitud y te asignamos la lista de precios que corresponde; te avisamos por WhatsApp.', 'cj-aluminios-b2b' ); ?></p>
+				<p class="cj-wa__titulo"><?php esc_html_e( 'Datos de tu taller', 'cj-aluminios-b2b' ); ?></p>
+				<p class="cj-wa__intro"><?php esc_html_e( 'Te avisamos por WhatsApp cuando tu lista quede activa.', 'cj-aluminios-b2b' ); ?></p>
 
 				<div class="cj-alta__grilla">
 					<p class="cj-campo">
