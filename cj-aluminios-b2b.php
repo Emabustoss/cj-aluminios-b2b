@@ -2,7 +2,7 @@
 /**
  * Plugin Name: CJ Aluminios B2B
  * Description: Portal B2B para CJ Aluminios: roles mayoristas, listas de precios y motor de precios dinámico por peso y acabado para perfiles de aluminio.
- * Version: 1.4.0
+ * Version: 1.5.0
  * Author: CJ Aluminios
  * Text Domain: cj-aluminios-b2b
  * Requires Plugins: woocommerce
@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'CJB2B_VERSION', '1.4.0' );
+define( 'CJB2B_VERSION', '1.5.0' );
 define( 'CJB2B_PATH', plugin_dir_path( __FILE__ ) );
 define( 'CJB2B_URL', plugin_dir_url( __FILE__ ) );
 

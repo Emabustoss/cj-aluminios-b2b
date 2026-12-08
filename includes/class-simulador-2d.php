@@ -109,7 +109,7 @@ class CJB2B_Simulador_2D {
 				'perfil'  => 'recto',
 			),
 			'modena'  => array(
-				'nombre'  => __( 'Modena', 'cj-aluminios-b2b' ),
+				'nombre'  => __( 'Módena', 'cj-aluminios-b2b' ),
 				'detalle' => __( 'Perfil de líneas curvas, uniones a 45°.', 'cj-aluminios-b2b' ),
 				'marco'   => 4.6,
 				'hoja'    => 6.2,
@@ -128,8 +128,11 @@ class CJB2B_Simulador_2D {
 	}
 
 	/**
-	 * Ambientes de muestra (ilustraciones SVG del plugin). 'zona' es dónde
-	 * arranca la abertura: [x, y, ancho] como fracción del lienzo.
+	 * Ambientes de muestra: fotos de pared tomadas de frente (Unsplash,
+	 * licencia libre), 1280 x 853. 'zona' es dónde arranca la abertura:
+	 * [x, y, ancho] como fracción del lienzo, o [x, y, ancho, alto] para que
+	 * ocupe un vano exacto de la foto. Los dibujos SVG anteriores y
+	 * sus zonas quedan en assets/img/ambientes/respaldo-dibujos/.
 	 */
 	public static function ambientes(): array {
 		$url = static function ( string $archivo ): string {
@@ -140,18 +143,18 @@ class CJB2B_Simulador_2D {
 		return array(
 			'living'  => array(
 				'nombre' => __( 'Living moderno', 'cj-aluminios-b2b' ),
-				'url'    => $url( 'living-moderno.svg' ),
-				'zona'   => array( 0.33, 0.14, 0.34 ),
+				'url'    => $url( 'living-moderno.jpg' ),
+				'zona'   => array( 0.25, 0.04, 0.32 ),
 			),
 			'galeria' => array(
 				'nombre' => __( 'Galería / quincho', 'cj-aluminios-b2b' ),
-				'url'    => $url( 'galeria-quincho.svg' ),
-				'zona'   => array( 0.36, 0.26, 0.30 ),
+				'url'    => $url( 'galeria-quincho.jpg' ),
+				'zona'   => array( 0.39, 0.08, 0.30 ),
 			),
 			'frente'  => array(
 				'nombre' => __( 'Frente de obra', 'cj-aluminios-b2b' ),
-				'url'    => $url( 'frente-obra.svg' ),
-				'zona'   => array( 0.30, 0.30, 0.32 ),
+				'url'    => $url( 'frente-obra.jpg' ),
+				'zona'   => array( 0.142, 0.24, 0.316, 0.59 ),
 			),
 		);
 	}
@@ -255,8 +258,8 @@ class CJB2B_Simulador_2D {
 				</p>
 
 				<div class="cj-sim__acciones">
-					<button type="button" class="cj-btn cj-btn--ghost" data-cj-sim-descargar><?php esc_html_e( 'Descargar Vista Previa (.png)', 'cj-aluminios-b2b' ); ?></button>
-					<button type="button" class="cj-btn cj-btn--whatsapp" data-cj-sim-abrir-cotizar aria-expanded="false" aria-controls="cj-sim-cotizar"><?php esc_html_e( 'Generar Presupuesto y Enviar por WhatsApp', 'cj-aluminios-b2b' ); ?></button>
+					<button type="button" class="cj-btn cj-btn--ghost" data-cj-sim-descargar><?php esc_html_e( 'Descargar', 'cj-aluminios-b2b' ); ?><span class="cj-sim__txt-ancho"> <?php esc_html_e( 'Vista Previa', 'cj-aluminios-b2b' ); ?></span> (.png)</button>
+					<button type="button" class="cj-btn" data-cj-sim-abrir-cotizar aria-expanded="false" aria-controls="cj-sim-cotizar"><?php esc_html_e( 'Agregar abertura al presupuesto', 'cj-aluminios-b2b' ); ?></button>
 				</div>
 
 				<div class="cj-wa cj-sim__cotizar" id="cj-sim-cotizar" data-cj-sim-cotizar hidden>
@@ -372,6 +375,8 @@ class CJB2B_Simulador_2D {
 					<p class="cj-sim__elegido">
 						<span class="cj-muted"><?php esc_html_e( 'Elegido:', 'cj-aluminios-b2b' ); ?></span>
 						<strong data-cj-sim-tratamiento-nombre><?php echo esc_html( CJB2B_Tratamientos_Catalog::nombre_completo( $tratamiento ) ); ?></strong>
+						<?php $disp_inicial = CJB2B_Tratamientos_Catalog::disponibilidad_tratamiento( $tratamiento ); ?>
+						<span class="cj-disp cj-disp--<?php echo esc_attr( $disp_inicial ); ?>" data-cj-sim-disp><?php echo esc_html( CJB2B_Tratamientos_Catalog::disponibilidades()[ $disp_inicial ] ); ?></span>
 					</p>
 					<?php foreach ( CJB2B_Tratamientos_Catalog::por_familia() as $clave => $grupo ) : ?>
 						<div class="cj-sim__familia" role="group" aria-label="<?php echo esc_attr( CJB2B_Tratamientos_Catalog::familias()[ $clave ]['nombre'] ); ?>">
@@ -381,9 +386,11 @@ class CJB2B_Simulador_2D {
 									<button type="button" class="cj-sim__color<?php echo $slug === $tratamiento ? ' is-active' : ''; ?>"
 										data-cj-sim-tratamiento="<?php echo esc_attr( $slug ); ?>"
 										data-nombre="<?php echo esc_attr( CJB2B_Tratamientos_Catalog::nombre_completo( $slug ) ); ?>"
+										data-disponibilidad="<?php echo esc_attr( $datos['disponibilidad'] ); ?>"
+										data-disponibilidad-texto="<?php echo esc_attr( CJB2B_Tratamientos_Catalog::disponibilidades()[ $datos['disponibilidad'] ] ); ?>"
 										aria-pressed="<?php echo $slug === $tratamiento ? 'true' : 'false'; ?>"
-										title="<?php echo esc_attr( $datos['nombre'] ); ?>"
-										aria-label="<?php echo esc_attr( $datos['nombre'] ); ?>"
+										title="<?php echo esc_attr( $datos['nombre'] . ' — ' . CJB2B_Tratamientos_Catalog::disponibilidades()[ $datos['disponibilidad'] ] ); ?>"
+										aria-label="<?php echo esc_attr( $datos['nombre'] . ', ' . CJB2B_Tratamientos_Catalog::disponibilidades()[ $datos['disponibilidad'] ] ); ?>"
 										style="<?php echo esc_attr( CJB2B_Tratamientos_Catalog::estilo_muestra( $datos ) ); ?>"></button>
 								<?php endforeach; ?>
 							</div>

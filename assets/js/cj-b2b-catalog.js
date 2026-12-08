@@ -199,19 +199,6 @@
 		}
 	} );
 
-	// Precio en vivo al cambiar de acabado.
-	raiz.addEventListener( 'change', function ( evento ) {
-		var select = evento.target.closest( '[data-cj-acabado]' );
-		if ( ! select ) {
-			return;
-		}
-		var precio = select.closest( 'tr' ).querySelector( '[data-cj-precio]' );
-		var opcion = select.options[ select.selectedIndex ];
-		if ( precio && opcion && opcion.getAttribute( 'data-precio' ) ) {
-			precio.textContent = opcion.getAttribute( 'data-precio' );
-		}
-	} );
-
 	if ( buscador ) {
 		buscador.addEventListener( 'input', function () {
 			window.clearTimeout( temporizador );

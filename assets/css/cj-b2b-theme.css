@@ -1,35 +1,56 @@
 /**
  * CJ Aluminios B2B - Hoja de estilos global (mobile-first).
  *
- * Toda la paleta de marca se cambia desde el bloque :root de abajo.
- * Hoy es una escala de grises neutra; cuando la empresa defina su logo
- * alcanza con reemplazar estos valores (sobre todo --cj-accent).
+ * Toda la identidad se cambia desde el bloque :root de abajo: paleta de la
+ * web principal (azul petróleo + celeste acero + grises de aluminio), un
+ * acento noble de uso quirúrgico (--cj-noble: filetes de 1px, línea activa,
+ * distintivos) y las dos familias tipográficas. Para pasar el acento de
+ * champagne a bordó alcanza con cambiar --cj-noble por --cj-bordo.
  */
 
 :root {
-	/* Paleta de marca (escala de grises neutra) */
-	--cj-bg-primary: #f4f4f5;
+	/* Paleta oficial CJ Aluminios */
+	--cj-petroleo: #1e5468;
+	--cj-petroleo-profundo: #163f4f;
+	--cj-acero: #458796;
+	--cj-aluminio: #f4f7f8;
+	--cj-aluminio-cepillado: #e2e8f0;
+	--cj-carbon: #0f172a;
+
+	/* Acento noble (elegir uno; bordó queda definido como alternativa) */
+	--cj-champagne: #b8924a;
+	--cj-bordo: #6e1e2a;
+	--cj-noble: var(--cj-champagne);
+
+	/* Roles (lo que usan los componentes) */
+	--cj-bg-primary: var(--cj-aluminio);
 	--cj-bg-surface: #ffffff;
-	--cj-text-primary: #18181b;
-	--cj-text-muted: #6b6b73;
-	--cj-accent: #27272a;
-	--cj-accent-hover: #3f3f46;
-	--cj-border: #d4d4d8;
+	--cj-text-primary: var(--cj-carbon);
+	--cj-text-muted: #475569;
+	--cj-accent: var(--cj-petroleo);
+	--cj-accent-hover: var(--cj-petroleo-profundo);
+	--cj-accent-soft: #e6f0f3;
+	--cj-border: var(--cj-aluminio-cepillado);
+	--cj-border-strong: #cbd5e1;
 
 	/* Derivados y colores funcionales (no son de marca) */
 	--cj-accent-contrast: #ffffff;
-	--cj-bg-stripe: #fafafa;
+	--cj-bg-stripe: #f8fafb;
 	--cj-whatsapp: #1f8f4e;
 	--cj-whatsapp-hover: #18733f;
 	--cj-ok: #1f8f4e;
 	--cj-error: #b42318;
 
 	/* Forma y tipografía */
-	--cj-radius: 4px;
-	--cj-font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-	--cj-font-mono: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
-	--cj-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
-	--cj-shadow-flotante: 0 4px 14px rgba(0, 0, 0, 0.14);
+	--cj-radius: 2px;
+	--cj-font: "Plus Jakarta Sans", "DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+	--cj-font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+	--cj-shadow: none;
+	--cj-shadow-flotante: 0 6px 24px rgba(15, 23, 42, 0.12);
+	--cj-filete: 1px solid var(--cj-noble);
+	--cj-overlay: rgba(15, 23, 42, 0.86);
+	--cj-luz: rgba(255, 255, 255, 0.18);   /* brillo sobre la muestra ampliada */
+	--cj-sombra: rgba(0, 0, 0, 0.18);
 
 	/* Sobre fondos de acento (hero, banner, barra, pie) */
 	--cj-sobre-acento-borde: rgba(255, 255, 255, 0.55);
@@ -1956,4 +1977,957 @@ fieldset.cj-campo {
 .cj-carrito-todos .cj-btn[disabled] {
 	opacity: 0.5;
 	cursor: not-allowed;
+}
+
+/* =====================================================================
+ * v1.5: identidad CJ Aluminios (catálogo técnico-arquitectónico)
+ * Bordes finos de 1px, sin sombras de tarjeta, tipografía con jerarquía
+ * marcada y el acento noble (--cj-noble) solo en filetes e indicadores.
+ * ===================================================================== */
+
+/* Tipografía del sitio completo (el tema de bloques toma la del plugin). */
+body {
+	font-family: var(--cj-font);
+	color: var(--cj-text-primary);
+	-webkit-font-smoothing: antialiased;
+}
+
+body :is(h1, h2, h3, h4, .wp-block-site-title) {
+	font-family: var(--cj-font);
+	letter-spacing: -0.015em;
+}
+
+body .wp-block-site-title a {
+	font-weight: 800;
+	color: var(--cj-petroleo);
+	text-decoration: none;
+}
+
+/* Encabezado: filete inferior fino, sin sombras. */
+body header.wp-block-template-part {
+	border-bottom: 1px solid var(--cj-border);
+	background: var(--cj-bg-surface);
+}
+
+body header.wp-block-template-part .wp-block-navigation a:hover,
+body header.wp-block-template-part .wp-block-navigation a:focus-visible {
+	color: var(--cj-petroleo);
+}
+
+body header.wp-block-template-part .wp-block-navigation .current-menu-item > a {
+	text-decoration: underline;
+	text-decoration-color: var(--cj-noble);
+	text-decoration-thickness: 1px;
+	text-underline-offset: 6px;
+}
+
+/* Título de página con filete noble de 1px debajo. */
+body main :is(h1.wp-block-post-title, h1.wp-block-query-title, .woocommerce-products-header__title) {
+	font-weight: 800;
+	color: var(--cj-carbon);
+}
+
+body main :is(h1.wp-block-post-title, h1.wp-block-query-title)::after {
+	content: "";
+	display: block;
+	width: 48px;
+	margin-top: 14px;
+	border-top: var(--cj-filete);
+}
+
+.cj-b2b {
+	font-size: 15px;
+	letter-spacing: 0;
+}
+
+/* Datos técnicos en monoespaciada: códigos, medidas, pesos, Nº. */
+.cj-code,
+.cj-mono,
+.cj-sku,
+.cj-col-peso,
+.cj-barra__contador {
+	font-family: var(--cj-font-mono);
+	font-variant-numeric: tabular-nums;
+}
+
+.cj-code {
+	font-weight: 600;
+	letter-spacing: 0.01em;
+	color: var(--cj-petroleo-profundo);
+}
+
+.cj-col-peso {
+	font-size: 13px;
+}
+
+/* Distintivo técnico (sello): borde noble de 1px, mayúsculas mono. */
+.cj-sello {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 2px 7px;
+	border: var(--cj-filete);
+	border-radius: var(--cj-radius);
+	background: var(--cj-bg-surface);
+	color: var(--cj-carbon);
+	font-family: var(--cj-font-mono);
+	font-size: 11px;
+	font-weight: 500;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	white-space: nowrap;
+}
+
+/* Botones: rectos, planos, peso tipográfico marcado. */
+.cj-btn {
+	min-height: 42px;
+	padding: 9px 16px;
+	font-weight: 700;
+	letter-spacing: 0.01em;
+}
+
+.cj-btn--ghost,
+.cj-b2b a.cj-btn--ghost {
+	border-color: var(--cj-border-strong);
+}
+
+.cj-btn--ghost:hover,
+.cj-btn--ghost:focus-visible {
+	background: var(--cj-accent-soft);
+	border-color: var(--cj-accent);
+}
+
+/* Chips: la línea activa lleva el filete noble debajo. */
+.cj-chip {
+	border-color: var(--cj-border-strong);
+	font-weight: 600;
+}
+
+.cj-chip:hover {
+	border-color: var(--cj-accent);
+	color: var(--cj-accent);
+}
+
+.cj-chip.is-active,
+.cj-b2b a.cj-chip.is-active {
+	background: var(--cj-accent);
+	border-color: var(--cj-accent);
+	box-shadow: inset 0 -2px 0 var(--cj-noble);
+	color: var(--cj-accent-contrast);
+}
+
+/* Catálogo: lienzo blanco con grilla fina, sin tarjetas con sombra. */
+.cj-catalogo {
+	background: var(--cj-bg-surface);
+	border-color: var(--cj-border);
+}
+
+.cj-catalogo__barra {
+	padding-bottom: 10px;
+	border-bottom: 1px solid var(--cj-border);
+}
+
+.cj-rol {
+	border-color: var(--cj-border);
+	background: var(--cj-bg-primary);
+}
+
+.cj-tabla tr {
+	border-color: var(--cj-border);
+	box-shadow: none;
+	transition: border-color 0.15s ease;
+}
+
+.cj-tabla tr:hover {
+	border-color: var(--cj-acero);
+}
+
+.cj-tabla td[data-label]::before {
+	font-size: 10px;
+	letter-spacing: 0.08em;
+	color: var(--cj-text-muted);
+}
+
+.cj-tag {
+	font-size: 11px;
+	font-weight: 700;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	color: var(--cj-acero);
+}
+
+.cj-prod__thumb {
+	background: var(--cj-bg-surface);
+}
+
+.cj-catalogo--grilla .cj-prod__thumb {
+	border: 0;
+	border-bottom: 1px solid var(--cj-border);
+	border-radius: 0;
+}
+
+.cj-catalogo--grilla .cj-tabla tbody {
+	gap: 0;
+	border-top: 1px solid var(--cj-border);
+	border-left: 1px solid var(--cj-border);
+}
+
+.cj-catalogo--grilla .cj-tabla tr {
+	border: 0;
+	border-right: 1px solid var(--cj-border);
+	border-bottom: 1px solid var(--cj-border);
+	border-radius: 0;
+}
+
+.cj-catalogo--grilla .cj-tabla tr:hover {
+	background: var(--cj-bg-stripe);
+	box-shadow: inset 0 2px 0 var(--cj-noble);
+}
+
+/* Ficha corta del perfil dentro de la tarjeta: largo de barra y peso. */
+.cj-medidas {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 10px;
+	font-family: var(--cj-font-mono);
+	font-size: 12px;
+	color: var(--cj-text-muted);
+}
+
+.cj-medidas strong {
+	font-weight: 600;
+	color: var(--cj-carbon);
+}
+
+.cj-nota-presupuesto {
+	margin: 0;
+	font-size: 12px;
+	color: var(--cj-text-muted);
+}
+
+.cj-desglose {
+	border-color: var(--cj-border);
+}
+
+.cj-desglose__titulo {
+	background: var(--cj-petroleo-profundo);
+	border-bottom: var(--cj-filete);
+	letter-spacing: 0.1em;
+}
+
+.cj-desglose th {
+	background: var(--cj-bg-primary);
+}
+
+@container cjcat (min-width: 860px) {
+	.cj-catalogo:not(.cj-catalogo--grilla) .cj-tabla th {
+		background: var(--cj-petroleo-profundo);
+		border-bottom: var(--cj-filete);
+		font-size: 10px;
+		letter-spacing: 0.1em;
+	}
+
+	.cj-catalogo:not(.cj-catalogo--grilla) .cj-tabla tbody tr:hover {
+		background: var(--cj-accent-soft);
+	}
+}
+
+/* Barra de cuenta y pie: petróleo profundo con filete noble. */
+.cj-barra {
+	background: var(--cj-petroleo-profundo);
+	border-bottom: var(--cj-filete);
+}
+
+.cj-barra__contador {
+	color: var(--cj-petroleo-profundo);
+}
+
+.cj-pie {
+	background: var(--cj-petroleo-profundo);
+	border-top: var(--cj-filete);
+}
+
+.cj-pie__titulo {
+	letter-spacing: 0.12em;
+}
+
+/* Portada: hero con trazado de plano técnico. */
+.cj-hero {
+	position: relative;
+	background-color: var(--cj-petroleo);
+	background-image:
+		linear-gradient(var(--cj-sobre-acento-velo) 1px, transparent 1px),
+		linear-gradient(90deg, var(--cj-sobre-acento-velo) 1px, transparent 1px);
+	background-size: 32px 32px;
+	background-position: -1px -1px;
+	border-bottom: var(--cj-filete);
+}
+
+.cj-hero__sobre,
+.cj-banner .cj-hero__sobre {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	opacity: 1;
+	color: var(--cj-sobre-acento-texto-suave);
+	letter-spacing: 0.16em;
+}
+
+.cj-hero__sobre::before {
+	content: "";
+	width: 28px;
+	border-top: var(--cj-filete);
+}
+
+.cj-banner {
+	background: var(--cj-carbon);
+	border-left: 3px solid var(--cj-noble);
+}
+
+.cj-b2b a.cj-linea {
+	border-left: 1px solid var(--cj-border);
+	box-shadow: inset 3px 0 0 var(--cj-acero);
+}
+
+.cj-b2b a.cj-linea:hover,
+.cj-b2b a.cj-linea:focus-visible {
+	box-shadow: inset 3px 0 0 var(--cj-noble);
+	background: var(--cj-bg-primary);
+}
+
+.cj-seccion__titulo,
+.cj-familia__titulo {
+	font-weight: 800;
+	letter-spacing: -0.02em;
+}
+
+.cj-seccion__titulo::after,
+.cj-familia__titulo::after {
+	content: "";
+	display: block;
+	width: 36px;
+	margin-top: 8px;
+	border-top: var(--cj-filete);
+}
+
+/* Carrito / presupuesto clásico de WooCommerce con la misma estética. */
+.woocommerce-cart .woocommerce :is(a.button, button.button, input.button):not(.cj-vaciar-pedido),
+.woocommerce-account .woocommerce :is(a.button, button.button) {
+	border: 1px solid var(--cj-accent);
+	border-radius: var(--cj-radius);
+	background: var(--cj-accent);
+	color: var(--cj-accent-contrast);
+	font-family: var(--cj-font);
+	font-weight: 700;
+}
+
+.woocommerce-cart .woocommerce :is(a.button, button.button, input.button):not(.cj-vaciar-pedido):hover {
+	background: var(--cj-accent-hover);
+	border-color: var(--cj-accent-hover);
+	color: var(--cj-accent-contrast);
+}
+
+.woocommerce-cart table.shop_table {
+	border: 1px solid var(--cj-border);
+	border-radius: 0;
+}
+
+.woocommerce-cart table.shop_table th {
+	font-size: 11px;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--cj-text-muted);
+}
+
+.woocommerce-cart table.shop_table :is(td.product-price, td.product-subtotal) .amount,
+.woocommerce-cart .cart_totals .amount {
+	font-family: var(--cj-font-mono);
+	font-variant-numeric: tabular-nums;
+}
+
+.woocommerce-cart .cart_totals h2 {
+	font-weight: 800;
+}
+
+.woocommerce-cart .cart_totals .order-total .amount {
+	color: var(--cj-petroleo-profundo);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.cj-tabla tr {
+		transition: none;
+	}
+}
+
+.cj-tabla td[data-label]::before {
+	font-family: var(--cj-font);
+}
+
+.cj-catalogo--grilla .cj-col-accion .cj-btn {
+	font-size: 14px;
+	line-height: 1.15;
+}
+
+/* Ficha de producto: formulario de acabado y botón con la misma estética. */
+.single-product form.cart :is(select, input.qty) {
+	min-height: 44px;
+	padding: 8px 10px;
+	border: 1px solid var(--cj-border-strong);
+	border-radius: var(--cj-radius);
+	background: var(--cj-bg-surface);
+	color: var(--cj-text-primary);
+	font-family: var(--cj-font);
+	font-size: 15px;
+}
+
+.single-product form.cart .variations th.label label {
+	font-size: 11px;
+	font-weight: 700;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--cj-text-muted);
+}
+
+.single-product form.cart .single_add_to_cart_button {
+	min-height: 44px;
+	border: 1px solid var(--cj-accent);
+	border-radius: var(--cj-radius);
+	background: var(--cj-accent);
+	color: var(--cj-accent-contrast);
+	font-family: var(--cj-font);
+	font-weight: 700;
+}
+
+.single-product form.cart .single_add_to_cart_button:hover {
+	background: var(--cj-accent-hover);
+}
+
+.single-product .product_meta {
+	font-size: 13px;
+	color: var(--cj-text-muted);
+}
+
+.single-product .cjb2b-codigo-matriz {
+	display: block;
+	margin-top: 4px;
+	font-size: 13px;
+}
+
+.single-product .cjb2b-codigo-matriz strong,
+.single-product .product_meta .sku {
+	font-family: var(--cj-font-mono);
+	font-weight: 600;
+	color: var(--cj-petroleo-profundo);
+}
+
+/* ------------------------------- Muestrario: muestra ampliable (visor) */
+
+.cj-muestra {
+	box-shadow: none;
+	transition: border-color 0.15s ease;
+}
+
+.cj-muestra:hover {
+	border-color: var(--cj-acero);
+}
+
+button.cj-muestra__color {
+	position: relative;
+	width: 100%;
+	padding: 0;
+	border: 0;
+	border-bottom: 1px solid var(--cj-border);
+	border-radius: 0;
+	cursor: zoom-in;
+}
+
+button.cj-muestra__color:focus-visible {
+	outline: 2px solid var(--cj-accent);
+	outline-offset: -4px;
+}
+
+/* Indicador de "ampliar" en la esquina: aparece al pasar el mouse y siempre en táctil. */
+.cj-muestra__lupa {
+	position: absolute;
+	right: 8px;
+	bottom: 8px;
+	width: 28px;
+	height: 28px;
+	border: 1px solid var(--cj-noble);
+	border-radius: var(--cj-radius);
+	background: var(--cj-bg-surface);
+	opacity: 0;
+	transition: opacity 0.15s ease;
+}
+
+.cj-muestra__lupa::before,
+.cj-muestra__lupa::after {
+	content: "";
+	position: absolute;
+	background: var(--cj-carbon);
+}
+
+.cj-muestra__lupa::before {
+	top: 13px;
+	left: 7px;
+	width: 12px;
+	height: 1px;
+}
+
+.cj-muestra__lupa::after {
+	top: 7px;
+	left: 13px;
+	width: 1px;
+	height: 12px;
+}
+
+button.cj-muestra__color:hover .cj-muestra__lupa,
+button.cj-muestra__color:focus-visible .cj-muestra__lupa {
+	opacity: 1;
+}
+
+@media (hover: none) {
+	.cj-muestra__lupa {
+		opacity: 1;
+	}
+}
+
+html.cj-visor-abierto {
+	overflow: hidden;
+}
+
+.cj-visor {
+	width: min(1080px, calc(100vw - 24px));
+	max-width: none;
+	max-height: calc(100dvh - 24px);
+	margin: auto;
+	padding: 0;
+	border: 1px solid var(--cj-border);
+	border-top: var(--cj-filete);
+	border-radius: var(--cj-radius);
+	background: var(--cj-bg-surface);
+	color: var(--cj-text-primary);
+	overflow: auto;
+}
+
+.cj-visor::backdrop {
+	background: var(--cj-overlay);
+}
+
+.cj-visor[open] {
+	animation: cj-visor-in 0.18s ease-out;
+}
+
+@keyframes cj-visor-in {
+	from {
+		opacity: 0;
+		transform: scale(0.98);
+	}
+}
+
+.cj-visor__caja {
+	position: relative;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+}
+
+.cj-visor__muestra {
+	position: relative;
+	height: 46vh;
+	min-height: 240px;
+	touch-action: pan-y;
+}
+
+/* Brillo de la luz sobre la barra: da volumen sin tapar la veta. */
+.cj-visor__brillo {
+	position: absolute;
+	inset: 0;
+	background:
+		linear-gradient(180deg, var(--cj-luz) 0%, transparent 22%, transparent 78%, var(--cj-sombra) 100%);
+	pointer-events: none;
+}
+
+.cj-visor__sello {
+	position: absolute;
+	left: 14px;
+	bottom: 14px;
+}
+
+.cj-visor__info {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	padding: 20px 18px 18px;
+}
+
+.cj-visor__familia {
+	margin: 0;
+	font-size: 11px;
+	font-weight: 700;
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+	color: var(--cj-acero);
+}
+
+.cj-visor__nombre {
+	margin: 0;
+	font-size: clamp(24px, 4vw, 34px);
+	font-weight: 800;
+	line-height: 1.1;
+	letter-spacing: -0.02em;
+}
+
+.cj-visor__nombre::after {
+	content: "";
+	display: block;
+	width: 36px;
+	margin-top: 10px;
+	border-top: var(--cj-filete);
+}
+
+.cj-visor__datos {
+	display: grid;
+	grid-template-columns: auto 1fr;
+	margin: 0;
+	border-top: 1px solid var(--cj-border);
+	font-size: 14px;
+}
+
+.cj-visor__datos dt,
+.cj-visor__datos dd {
+	margin: 0;
+	padding: 7px 0;
+	border-bottom: 1px solid var(--cj-border);
+}
+
+.cj-visor__datos dt {
+	padding-right: 14px;
+	font-size: 11px;
+	font-weight: 700;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--cj-text-muted);
+}
+
+.cj-visor__desc {
+	margin: 0;
+	font-size: 14px;
+	color: var(--cj-text-muted);
+}
+
+.cj-visor__aviso {
+	margin: 0;
+	font-size: 12px;
+	color: var(--cj-text-muted);
+}
+
+.cj-visor__acciones {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	margin-top: auto;
+	padding-top: 6px;
+}
+
+.cj-visor__acciones .cj-btn[hidden] {
+	display: none;
+}
+
+.cj-visor__nav {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.cj-visor__nav .cj-btn {
+	min-width: 44px;
+	padding: 6px 10px;
+	font-size: 18px;
+}
+
+.cj-visor__pos {
+	min-width: 52px;
+	font-size: 12px;
+	text-align: center;
+	color: var(--cj-text-muted);
+}
+
+.cj-visor__cerrar {
+	position: absolute;
+	top: 10px;
+	right: 10px;
+	width: 44px;
+	height: 44px;
+	border: 1px solid var(--cj-border);
+	border-radius: var(--cj-radius);
+	background: var(--cj-bg-surface);
+	color: var(--cj-carbon);
+	font: inherit;
+	font-size: 24px;
+	line-height: 1;
+	cursor: pointer;
+}
+
+.cj-visor__cerrar:hover,
+.cj-visor__cerrar:focus-visible {
+	border-color: var(--cj-noble);
+	outline: none;
+}
+
+@media (min-width: 860px) {
+	.cj-visor__caja {
+		grid-template-columns: minmax(0, 1.5fr) minmax(300px, 1fr);
+	}
+
+	.cj-visor__muestra {
+		height: auto;
+		min-height: 560px;
+	}
+
+	.cj-visor__info {
+		padding: 56px 28px 24px;
+		border-left: 1px solid var(--cj-border);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.cj-visor[open] {
+		animation: none;
+	}
+
+	.cj-muestra,
+	.cj-muestra__lupa {
+		transition: none;
+	}
+}
+
+/* ----------------------------------- Simulador 2D: celulares (< 768px) */
+
+/* La vista previa queda fija arriba mientras se tocan los controles y la
+   barra con "Agregar abertura al presupuesto" queda fija abajo. El lienzo
+   se "desarma" (display: contents) para que sus partes se ordenen como
+   hijos directos de la grilla del simulador. */
+@media (max-width: 767px) {
+	.cj-sim {
+		gap: 12px;
+	}
+
+	.cj-sim__lienzo {
+		display: contents;
+	}
+
+	.cj-sim__marco {
+		order: 1;
+		margin-inline: calc(50% - 50vw);
+		border-right: 0;
+		border-left: 0;
+		border-radius: 0;
+		background: var(--cj-bg-surface);
+	}
+
+	.cj-sim__canvas {
+		display: block;
+		width: 100%;
+		max-height: none;
+	}
+
+	.cj-sim__ayuda {
+		order: 2;
+		margin: 0;
+		font-size: 12px;
+	}
+
+	.cj-sim__panel {
+		order: 3;
+	}
+
+	.cj-sim__acciones {
+		order: 4;
+		position: sticky;
+		bottom: 0;
+		z-index: 30;
+		grid-template-columns: auto minmax(0, 1fr);
+		margin-inline: calc(50% - 50vw);
+		padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+		border-top: var(--cj-filete);
+		background: var(--cj-bg-surface);
+		box-shadow: var(--cj-shadow-flotante);
+	}
+
+	.cj-sim__acciones .cj-btn {
+		min-height: 48px;
+		font-size: 15px;
+		line-height: 1.15;
+	}
+
+	.cj-sim__txt-ancho {
+		display: none;
+	}
+
+	.cj-sim__cotizar {
+		order: 5;
+		margin-top: 0;
+		scroll-margin-top: 12px;
+	}
+
+	/* Controles cómodos para el pulgar. */
+	.cj-sim__lineas .cj-chip,
+	.cj-sim__grupo .cj-chip {
+		min-height: 44px;
+	}
+
+	.cj-sim__colores {
+		grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+		gap: 8px;
+	}
+
+	.cj-sim__color {
+		min-height: 44px;
+	}
+
+	.cj-b2b .cj-sim input:not([type="range"]):not([type="radio"]):not([type="checkbox"]),
+	.cj-b2b .cj-sim select,
+	.cj-b2b .cj-sim textarea {
+		min-height: 44px;
+		font-size: 16px; /* evita el zoom automático de iOS */
+	}
+}
+
+/* Lienzo fijo arriba solo si la pantalla es alta (en horizontal taparía todo)
+   y mientras el formulario del presupuesto está cerrado. */
+@media (max-width: 767px) and (min-height: 560px) {
+	.cj-sim__marco {
+		position: sticky;
+		top: 0;
+		z-index: 31;
+		border-bottom: 1px solid var(--cj-border);
+	}
+
+	.cj-sim:has(.cj-sim__cotizar:not([hidden])) .cj-sim__marco,
+	.cj-sim:has(.cj-sim__cotizar:not([hidden])) .cj-sim__acciones {
+		position: static;
+	}
+}
+
+@media (min-width: 768px) {
+	.cj-sim__acciones .cj-btn[data-cj-sim-abrir-cotizar] {
+		background: var(--cj-accent);
+	}
+}
+
+/* ------------------------------------- Mi cuenta: registrarse (visitantes) */
+
+.cj-registro-cuenta {
+	margin-top: 40px;
+	padding-top: 28px;
+	border-top: 1px solid var(--cj-border);
+	scroll-margin-top: 24px;
+}
+
+.cj-registro-cuenta h2 {
+	margin: 0 0 6px;
+	font-weight: 800;
+}
+
+.cj-registro-cuenta h2::after {
+	content: "";
+	display: block;
+	width: 36px;
+	margin-top: 8px;
+	border-top: var(--cj-filete);
+}
+
+.cj-registro-cuenta__intro {
+	max-width: 62ch;
+	margin: 0 0 16px;
+	color: var(--cj-text-muted);
+}
+
+/* ------------------------------------------------------------- Logo */
+
+.cj-logo {
+	margin: 0;
+	line-height: 0;
+}
+
+.cj-logo img {
+	display: block;
+	width: auto;
+	height: 40px;
+	max-width: min(260px, 60vw);
+	object-fit: contain;
+}
+
+.cj-pie__logo {
+	margin: 0 0 14px;
+	line-height: 0;
+}
+
+.cj-pie__logo img {
+	width: auto;
+	height: 48px;
+	max-width: 240px;
+	object-fit: contain;
+}
+
+@media (max-width: 599px) {
+	.cj-logo img {
+		height: 32px;
+	}
+}
+
+/* ----------------------------------- Disponibilidad de colores (sellos) */
+
+.cj-disp {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	width: fit-content;
+	padding: 2px 7px;
+	border: 1px solid var(--cj-border-strong);
+	border-radius: var(--cj-radius);
+	background: var(--cj-bg-surface);
+	color: var(--cj-text-muted);
+	font-family: var(--cj-font-mono);
+	font-size: 10.5px;
+	font-weight: 500;
+	letter-spacing: 0.06em;
+	line-height: 1.5;
+	text-transform: uppercase;
+	white-space: nowrap;
+}
+
+.cj-disp::before {
+	content: "";
+	width: 6px;
+	height: 6px;
+	border-radius: 50%;
+	background: currentColor;
+}
+
+.cj-disp--stock {
+	border-color: var(--cj-accent);
+	background: var(--cj-accent-soft);
+	color: var(--cj-petroleo-profundo);
+	font-weight: 700;
+}
+
+.cj-disp--variable {
+	border-color: var(--cj-noble);
+	color: var(--cj-carbon);
+}
+
+.cj-disp--variable::before {
+	background: var(--cj-noble);
+}
+
+.cj-muestra__cuerpo .cj-disp {
+	margin-bottom: 4px;
+}
+
+.cj-sim__elegido .cj-disp {
+	margin-left: 6px;
+	vertical-align: 1px;
 }

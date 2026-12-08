@@ -52,35 +52,34 @@ class CJB2B_Price_Breakdown {
 		$id        = $product->get_id();
 		$es_perfil = CJB2B_Product_Fields::es_perfil( $id ) && $product->is_type( 'variable' );
 		$codigo    = self::codigo_y_sku( $product );
+		$linea     = self::linea_de( $id );
 		$filas     = array();
 
 		if ( '' !== $codigo ) {
 			$filas[ __( 'Código de matriz / SKU', 'cj-aluminios-b2b' ) ] = '<span class="cj-code">' . esc_html( $codigo ) . '</span>';
 		}
 
+		if ( '' !== $linea ) {
+			$filas[ __( 'Línea', 'cj-aluminios-b2b' ) ] = esc_html( $linea );
+		}
+
 		if ( $es_perfil ) {
 			$peso = CJB2B_Product_Fields::peso_metro( $id );
 
+			$filas[ __( 'Largo de barra', 'cj-aluminios-b2b' ) ] = '<span class="cj-mono">6.00 m</span>';
+
 			if ( $peso > 0 ) {
-				$filas[ __( 'Peso métrico', 'cj-aluminios-b2b' ) ]   = esc_html( CJB2B_Frontend::numero( $peso ) ) . ' kg/m';
-				$filas[ __( 'Peso barra 6 m', 'cj-aluminios-b2b' ) ] = esc_html( CJB2B_Frontend::numero( $peso * 6 ) ) . ' kg';
+				$filas[ __( 'Peso métrico', 'cj-aluminios-b2b' ) ]   = '<span class="cj-mono">' . esc_html( number_format( $peso, 3, '.', '' ) ) . ' kg/m</span>';
+				$filas[ __( 'Peso barra 6 m', 'cj-aluminios-b2b' ) ] = '<span class="cj-mono">' . esc_html( number_format( $peso * 6, 3, '.', '' ) ) . ' kg</span>';
 			}
 
-			$filas[ __( 'Lista / rol aplicado', 'cj-aluminios-b2b' ) ] = esc_html( CJB2B_Frontend::rol_texto() );
+			$filas[ __( 'Acabados', 'cj-aluminios-b2b' ) ] = esc_html( self::acabados_disponibles( $product ) );
 		} else {
 			$filas[ __( 'Presentación', 'cj-aluminios-b2b' ) ] = esc_html( CJB2B_Frontend::presentacion( $id ) );
-
-			if ( '' !== $product->get_price() ) {
-				$filas[ __( 'Precio unitario', 'cj-aluminios-b2b' ) ] = CJB2B_Frontend::precios_visibles()
-					? esc_html( CJB2B_Frontend::precio_texto( (float) $product->get_price() ) )
-					: CJB2B_Frontend::mensaje_visitante_html();
-			}
-
-			$filas[ __( 'Lista / rol aplicado', 'cj-aluminios-b2b' ) ] = esc_html( self::texto_rol_accesorio() );
 		}
 
 		echo '<div class="cj-b2b cj-desglose">';
-		echo '<p class="cj-desglose__titulo">' . esc_html__( 'Datos técnicos y precio', 'cj-aluminios-b2b' ) . '</p>';
+		echo '<p class="cj-desglose__titulo">' . esc_html__( 'Datos técnicos', 'cj-aluminios-b2b' ) . '</p>';
 		echo '<table><tbody>';
 
 		foreach ( $filas as $etiqueta => $valor ) {
@@ -88,17 +87,13 @@ class CJB2B_Price_Breakdown {
 		}
 
 		echo '</tbody></table>';
-
-		if ( $es_perfil ) {
-			$this->render_tabla_acabados( $product );
-		}
-
+		echo '<p class="cj-desglose__nota">' . esc_html__( 'Precios por barra, descuento de tu lista y total estimado se calculan en el presupuesto, al agregar el producto.', 'cj-aluminios-b2b' ) . '</p>';
 		echo '</div>';
 	}
 
 	/**
 	 * Los accesorios usan el precio fijo de WooCommerce: el motor de la
-	 * Fase 1 no les aplica descuento por rol, y acá se informa tal cual.
+	 * Fase 1 no les aplica descuento por rol (se informa en el carrito).
 	 */
 	private static function texto_rol_accesorio(): string {
 		$rol = CJB2B_Frontend::rol_actual();
@@ -110,74 +105,47 @@ class CJB2B_Price_Breakdown {
 		);
 	}
 
-	/**
-	 * Tabla "Acabado | Precio lista | Tu precio" de la barra de 6 m, usando
-	 * el precio público persistido y el precio final que devuelve el motor.
-	 */
-	private function render_tabla_acabados( WC_Product $producto ): void {
-		if ( ! CJB2B_Frontend::precios_visibles() ) {
-			echo '<p class="cj-desglose__nota">' . wp_kses_post( CJB2B_Frontend::mensaje_visitante_html() ) . '</p>';
-			return;
+	/** Nombre de la línea técnica (Herrero, Módena, A30…) según la categoría. */
+	public static function linea_de( int $product_id ): string {
+		$lineas     = CJB2B_Catalog_UI::lineas();
+		$categorias = wp_get_post_terms( $product_id, 'product_cat', array( 'fields' => 'slugs' ) );
+
+		if ( is_wp_error( $categorias ) ) {
+			return '';
 		}
 
-		$rol        = CJB2B_Frontend::rol_actual();
-		$por_slug   = array();
-		$hay_precio = false;
+		foreach ( $categorias as $slug ) {
+			if ( isset( $lineas[ $slug ] ) ) {
+				return $lineas[ $slug ];
+			}
+		}
+
+		return '';
+	}
+
+	/** "Blanco, Negro, Natural…": acabados que ya se pueden pedir (con precio cargado). */
+	private static function acabados_disponibles( WC_Product $producto ): string {
+		$con_precio = array();
 
 		foreach ( $producto->get_children() as $variacion_id ) {
 			$variacion = wc_get_product( $variacion_id );
 
-			if ( ! $variacion instanceof WC_Product_Variation || 'publish' !== $variacion->get_status() ) {
+			if ( ! $variacion instanceof WC_Product_Variation || 'publish' !== $variacion->get_status() || (float) $variacion->get_regular_price() <= 0 ) {
 				continue;
 			}
 
-			$slug  = (string) ( $variacion->get_variation_attributes()['attribute_pa_acabado'] ?? '' );
-			$lista = (float) $variacion->get_regular_price();
-
-			if ( '' === $slug || $lista <= 0 ) {
-				continue;
-			}
-
-			$por_slug[ $slug ] = array(
-				'lista' => $lista,
-				'final' => (float) $variacion->get_price(),
-			);
-			$hay_precio        = true;
+			$con_precio[ (string) ( $variacion->get_variation_attributes()['attribute_pa_acabado'] ?? '' ) ] = true;
 		}
 
-		if ( ! $hay_precio ) {
-			echo '<p class="cj-desglose__nota">' . esc_html__( 'Precio a consultar: todavía no hay precio por kilo cargado para esta línea.', 'cj-aluminios-b2b' ) . '</p>';
-			return;
-		}
-
-		$con_descuento = $rol['descuento'] > 0;
-
-		echo '<div class="cj-desglose__scroll"><table class="cj-desglose__precios"><thead><tr>';
-		echo '<th scope="col">' . esc_html__( 'Acabado', 'cj-aluminios-b2b' ) . '</th>';
-
-		if ( $con_descuento ) {
-			echo '<th scope="col">' . esc_html__( 'Precio lista', 'cj-aluminios-b2b' ) . '</th>';
-		}
-
-		echo '<th scope="col">' . esc_html__( 'Tu precio (barra 6 m)', 'cj-aluminios-b2b' ) . '</th>';
-		echo '</tr></thead><tbody>';
+		$nombres = array();
 
 		foreach ( array_keys( CJB2B_Admin_Settings::acabados() ) as $slug ) {
-			if ( ! isset( $por_slug[ $slug ] ) ) {
-				continue;
+			if ( isset( $con_precio[ $slug ] ) ) {
+				$nombres[] = CJB2B_Frontend::nombre_acabado( $slug );
 			}
-
-			echo '<tr><td>' . esc_html( CJB2B_Frontend::nombre_acabado( $slug ) ) . '</td>';
-
-			if ( $con_descuento ) {
-				echo '<td>' . esc_html( CJB2B_Frontend::precio_texto( $por_slug[ $slug ]['lista'] ) ) . '</td>';
-			}
-
-			echo '<td><strong>' . esc_html( CJB2B_Frontend::precio_texto( $por_slug[ $slug ]['final'] ) ) . '</strong></td></tr>';
 		}
 
-		echo '</tbody></table></div>';
-		echo '<p class="cj-desglose__nota">' . esc_html__( 'Precio = peso de la barra de 6 m × precio por kilo del acabado, menos el descuento de tu lista.', 'cj-aluminios-b2b' ) . '</p>';
+		return empty( $nombres ) ? __( 'A consultar', 'cj-aluminios-b2b' ) : implode( ', ', $nombres );
 	}
 
 	/* ------------------------------------------------------------ Carrito */

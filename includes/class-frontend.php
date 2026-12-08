@@ -17,6 +17,7 @@ class CJB2B_Frontend {
 
 	const OPTION        = 'cjb2b_fase2';
 	const STYLE_HANDLE  = 'cj-b2b-theme';
+	const FONTS_HANDLE  = 'cj-b2b-fuentes';
 	const META_PRESENTA = '_presentacion';
 
 	public static function instance(): self {
@@ -32,8 +33,19 @@ class CJB2B_Frontend {
 		add_action( 'woocommerce_product_options_general_product_data', array( $this, 'mostrar_campo_presentacion' ), 20 );
 		add_action( 'woocommerce_process_product_meta', array( $this, 'guardar_campo_presentacion' ), 20 );
 
-		// Ocultar precios a visitantes sin sesión (configurable).
+		// v1.5: la tienda (grilla, buscador, ficha, simulador) no muestra precios
+		// a nadie; precios, descuentos y total aparecen solo en el carrito/presupuesto.
 		add_filter( 'woocommerce_get_price_html', array( $this, 'ocultar_precio_html' ), 100 );
+		add_filter( 'woocommerce_show_variation_price', '__return_false', 100 );
+		add_filter( 'woocommerce_available_variation', array( $this, 'quitar_precio_variacion' ), 100 );
+		add_filter( 'woocommerce_structured_data_product_offer', '__return_empty_array', 100 );
+		add_filter( 'woocommerce_catalog_orderby', array( $this, 'quitar_orden_por_precio' ), 100 );
+		add_filter( 'woocommerce_product_single_add_to_cart_text', array( $this, 'texto_boton_agregar' ), 100 );
+		add_filter( 'woocommerce_product_add_to_cart_text', array( $this, 'texto_boton_agregar_loop' ), 100, 2 );
+
+		add_filter( 'gettext_woocommerce', array( $this, 'textos_presupuesto' ), 20, 2 );
+
+		// En el carrito, los visitantes sin sesión ven "A cotizar" (configurable).
 		add_filter( 'woocommerce_cart_item_price', array( $this, 'ocultar_precio_carrito' ), 100 );
 		add_filter( 'woocommerce_cart_item_subtotal', array( $this, 'ocultar_precio_carrito' ), 100 );
 		add_filter( 'woocommerce_cart_subtotal', array( $this, 'ocultar_precio_carrito' ), 100 );
@@ -241,12 +253,19 @@ class CJB2B_Frontend {
 	public function encolar_estilos(): void {
 		$archivo = CJB2B_PATH . 'assets/css/cj-b2b-theme.css';
 
+		wp_enqueue_style( self::FONTS_HANDLE, self::url_fuentes(), array(), null ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- la versión la fija Google Fonts.
+
 		wp_enqueue_style(
 			self::STYLE_HANDLE,
 			CJB2B_URL . 'assets/css/cj-b2b-theme.css',
-			array(),
+			array( self::FONTS_HANDLE ),
 			self::version_archivo( $archivo )
 		);
+	}
+
+	/** Plus Jakarta Sans (títulos y texto) + JetBrains Mono (códigos, medidas, pesos, Nº). */
+	public static function url_fuentes(): string {
+		return 'https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap';
 	}
 
 	/** Versión dinámica (fecha de modificación) para invalidar caché al editar. */
@@ -256,12 +275,52 @@ class CJB2B_Frontend {
 
 	/* ------------------------------------- Precios ocultos para visitantes */
 
+	/** Ningún precio suelto en la tienda: solo el carrito/presupuesto los muestra. */
 	public function ocultar_precio_html( $html ) {
 		if ( is_admin() && ! wp_doing_ajax() ) {
 			return $html;
 		}
 
-		return self::precios_visibles() ? $html : self::mensaje_visitante_html();
+		return '';
+	}
+
+	public function quitar_precio_variacion( $datos ) {
+		if ( is_array( $datos ) ) {
+			$datos['price_html'] = '';
+			unset( $datos['display_price'], $datos['display_regular_price'] );
+		}
+
+		return $datos;
+	}
+
+	public function quitar_orden_por_precio( $opciones ) {
+		if ( is_array( $opciones ) ) {
+			unset( $opciones['price'], $opciones['price-desc'] );
+		}
+
+		return $opciones;
+	}
+
+	/** El carrito funciona como presupuesto: se renombran los títulos de WooCommerce. */
+	public function textos_presupuesto( $traduccion, $original ) {
+		$textos = array(
+			'Cart totals' => __( 'Total estimado', 'cj-aluminios-b2b' ),
+			'Update cart' => __( 'Actualizar presupuesto', 'cj-aluminios-b2b' ),
+		);
+
+		return $textos[ $original ] ?? $traduccion;
+	}
+
+	public function texto_boton_agregar(): string {
+		return __( 'Agregar al presupuesto', 'cj-aluminios-b2b' );
+	}
+
+	public function texto_boton_agregar_loop( $texto, $producto = null ) {
+		if ( $producto instanceof WC_Product && $producto->is_purchasable() && $producto->is_type( 'simple' ) ) {
+			return __( 'Agregar al presupuesto', 'cj-aluminios-b2b' );
+		}
+
+		return $producto instanceof WC_Product && $producto->is_type( 'variable' ) ? __( 'Ver acabados', 'cj-aluminios-b2b' ) : $texto;
 	}
 
 	public function ocultar_precio_carrito( $html ) {

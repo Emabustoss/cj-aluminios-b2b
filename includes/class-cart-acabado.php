@@ -104,7 +104,7 @@ class CJB2B_Cart_Acabado {
 				<?php foreach ( $opciones as $variacion_id => $opcion ) : ?>
 					<?php
 					$sin_precio = $opcion['precio'] <= 0;
-					$texto      = $opcion['nombre'];
+					$texto      = $opcion['nombre'] . CJB2B_Tratamientos_Catalog::sufijo_acabado( $opcion['clave'] );
 
 					if ( $sin_precio ) {
 						$texto .= ' — ' . __( 'consultar', 'cj-aluminios-b2b' );
